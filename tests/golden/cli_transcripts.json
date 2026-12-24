@@ -1,0 +1,1508 @@
+{
+ "argparse_errors": [
+  {
+   "cmd": "(no arguments)",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "usage: main.py [-h] {init,add,commit,checkout,branch,log,status} ...\n\nSpawn - A simple git clone!\n\npositional arguments:\n  {init,add,commit,checkout,branch,log,status}\n                        Available commands\n    init                Initialize a new repository\n    add                 Add files and directories to the staging area\n    commit              Create a new commit\n    checkout            Move/Create a new branch\n    branch              List or manage branches\n    log                 Show commit history\n    status              Show repository status\n\noptions:\n  -h, --help            show this help message and exit\n"
+  },
+  {
+   "cmd": "-h",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "usage: main.py [-h] {init,add,commit,checkout,branch,log,status} ...\n\nSpawn - A simple git clone!\n\npositional arguments:\n  {init,add,commit,checkout,branch,log,status}\n                        Available commands\n    init                Initialize a new repository\n    add                 Add files and directories to the staging area\n    commit              Create a new commit\n    checkout            Move/Create a new branch\n    branch              List or manage branches\n    log                 Show commit history\n    status              Show repository status\n\noptions:\n  -h, --help            show this help message and exit\n"
+  },
+  {
+   "cmd": "frobnicate",
+   "exit": 2,
+   "stderr": "usage: main.py [-h] {init,add,commit,checkout,branch,log,status} ...\nmain.py: error: argument command: invalid choice: 'frobnicate' (choose from 'init', 'add', 'commit', 'checkout', 'branch', 'log', 'status')\n",
+   "stdout": ""
+  },
+  {
+   "cmd": "commit",
+   "exit": 2,
+   "stderr": "usage: main.py commit [-h] -m MESSAGE [--author AUTHOR]\nmain.py commit: error: the following arguments are required: -m/--message\n",
+   "stdout": ""
+  },
+  {
+   "cmd": "log -n abc",
+   "exit": 2,
+   "stderr": "usage: main.py log [-h] [-n MAX_COUNT]\nmain.py log: error: argument -n/--max-count: invalid int value: 'abc'\n",
+   "stdout": ""
+  },
+  {
+   "cmd": "checkout",
+   "exit": 2,
+   "stderr": "usage: main.py checkout [-h] [-b] branch\nmain.py checkout: error: the following arguments are required: branch\n",
+   "stdout": ""
+  },
+  {
+   "cmd": "add",
+   "exit": 2,
+   "stderr": "usage: main.py add [-h] paths [paths ...]\nmain.py add: error: the following arguments are required: paths\n",
+   "stdout": ""
+  },
+  {
+   "cmd": "init extra",
+   "exit": 2,
+   "stderr": "usage: main.py [-h] {init,add,commit,checkout,branch,log,status} ...\nmain.py: error: unrecognized arguments: extra\n",
+   "stdout": ""
+  },
+  {
+   "cmd": "branch a b",
+   "exit": 2,
+   "stderr": "usage: main.py [-h] {init,add,commit,checkout,branch,log,status} ...\nmain.py: error: unrecognized arguments: b\n",
+   "stdout": ""
+  },
+  {
+   "cmd": "commit -h",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "usage: main.py commit [-h] -m MESSAGE [--author AUTHOR]\n\noptions:\n  -h, --help            show this help message and exit\n  -m, --message MESSAGE\n                        Commit message\n  --author AUTHOR       Author name and email\n"
+  }
+ ],
+ "basic_flow": [
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "No commits yet!\n"
+  },
+  {
+   "cmd": "branch",
+   "exit": 0,
+   "stderr": "",
+   "stdout": ""
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nUntracked files:\n   a.txt\n"
+  },
+  {
+   "cmd": "add a.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added a.txt\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nChanges to be committed:\n   new file: a.txt\n"
+  },
+  {
+   "cmd": "commit -m first",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    first\n\n"
+  },
+  {
+   "cmd": "branch",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "* master\n"
+  },
+  {
+   "cmd": "branch dev",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created branch dev\n"
+  },
+  {
+   "cmd": "branch",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "  dev\n* master\n"
+  },
+  {
+   "cmd": "checkout dev",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch dev\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch dev\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "add a.txt b.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added a.txt\nAdded b.txt\n"
+  },
+  {
+   "cmd": "commit -m second --author Ada <ada@example.com>",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch dev\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Ada <ada@example.com>\nDate: <DATE>\n\n    second\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    first\n\n"
+  },
+  {
+   "cmd": "log -n 1",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Ada <ada@example.com>\nDate: <DATE>\n\n    second\n\n"
+  },
+  {
+   "cmd": "log -n 0",
+   "exit": 0,
+   "stderr": "",
+   "stdout": ""
+  },
+  {
+   "cmd": "checkout master",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch master\n"
+  },
+  {
+   "cmd": "branch",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "  dev\n* master\n"
+  },
+  {
+   "cmd": "cat b.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "<missing>"
+  },
+  {
+   "cmd": "checkout feat -b",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created new branch feat\nSwitched to branch feat\n"
+  },
+  {
+   "cmd": "branch",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "  dev\n* feat\n  master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch feat\n\nnothing to commit, working tree clean\n"
+  }
+ ],
+ "branch_edge_cases": [
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "branch early",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "No commits yet, cannot create a new branch\n"
+  },
+  {
+   "cmd": "branch",
+   "exit": 0,
+   "stderr": "",
+   "stdout": ""
+  },
+  {
+   "cmd": "add f",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added f\n"
+  },
+  {
+   "cmd": "commit -m c1",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "branch -d nope",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Branch nope not found\n"
+  },
+  {
+   "cmd": "branch -d",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "* master\n"
+  },
+  {
+   "cmd": "branch ",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "* master\n"
+  },
+  {
+   "cmd": "branch feature/x",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: [Errno 2] No such file or directory: '<TMP>/.git/refs/heads/feature/x'\n"
+  },
+  {
+   "cmd": "branch old",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created branch old\n"
+  },
+  {
+   "cmd": "add f",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added f\n"
+  },
+  {
+   "cmd": "commit -m c2",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "branch old",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created branch old\n"
+  },
+  {
+   "cmd": "branch",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "* master\n  old\n"
+  },
+  {
+   "cmd": "branch -d old",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Deleted branch old\n"
+  },
+  {
+   "cmd": "branch -d master",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Deleted branch master\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "No commits yet!\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nChanges to be committed:\n   new file: f\n"
+  },
+  {
+   "cmd": "add g",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added g\n"
+  },
+  {
+   "cmd": "commit -m orphan",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    orphan\n\n"
+  },
+  {
+   "cmd": "branch bad name",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created branch bad name\n"
+  },
+  {
+   "cmd": "branch",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "  bad name\n* master\n"
+  },
+  {
+   "cmd": "branch ../../HEAD",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created branch ../../HEAD\n"
+  },
+  {
+   "cmd": "cat .git/HEAD",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "<HASH>\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch HEAD\n\nChanges to be committed:\n   new file: f\n   new file: g\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "No commits yet!\n"
+  }
+ ],
+ "checkout_edge_cases": [
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "checkout early -b",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "No commits yet, cannot create a branch\n"
+  },
+  {
+   "cmd": "checkout nope",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Branch 'nope' not found.\nUse 'python3 main.py checkout -b {branch}' to create and switch to a new branch.\n"
+  },
+  {
+   "cmd": "add f",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added f\n"
+  },
+  {
+   "cmd": "commit -m c1",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "checkout nope",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Branch 'nope' not found.\nUse 'python3 main.py checkout -b {branch}' to create and switch to a new branch.\n"
+  },
+  {
+   "cmd": "checkout dup -b",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created new branch dup\nSwitched to branch dup\n"
+  },
+  {
+   "cmd": "checkout master",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch master\n"
+  },
+  {
+   "cmd": "checkout dup -b",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch dup\n"
+  },
+  {
+   "cmd": "checkout master",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch master\n"
+  },
+  {
+   "cmd": "cat f",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "1\n"
+  },
+  {
+   "cmd": "checkout topic -b",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created new branch topic\nSwitched to branch topic\n"
+  },
+  {
+   "cmd": "cat f",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "1\n"
+  },
+  {
+   "cmd": "add f g",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added f\nAdded g\n"
+  },
+  {
+   "cmd": "commit -m c2 on topic",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch topic\n"
+  },
+  {
+   "cmd": "checkout master",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch master\n"
+  },
+  {
+   "cmd": "checkout topic",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch topic\n"
+  },
+  {
+   "cmd": "cat g",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "dev-g\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch topic\n\nnothing to commit, working tree clean\n"
+  }
+ ],
+ "corrupt_index": [
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "add a",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added a\n"
+  },
+  {
+   "cmd": "commit -m c1",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "add b",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added b\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "On branch master\nError: Index file <TMP>/.git/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+  },
+  {
+   "cmd": "add b",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Index file <TMP>/.git/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+  },
+  {
+   "cmd": "cat .git/index",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "{ not json"
+  },
+  {
+   "cmd": "commit -m x",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Index file <TMP>/.git/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    c1\n\n"
+  }
+ ],
+ "incremental_commits": [
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "add a.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added a.txt\n"
+  },
+  {
+   "cmd": "commit -m first",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "add b.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added b.txt\n"
+  },
+  {
+   "cmd": "commit -m second",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    second\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    first\n\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "branch old",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created branch old\n"
+  },
+  {
+   "cmd": "checkout old",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch old\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch old\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "checkout master",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "cat a.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "A\n"
+  },
+  {
+   "cmd": "cat b.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "B\n"
+  }
+ ],
+ "index_recovery": [
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "add a b",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added a\nAdded b\n"
+  },
+  {
+   "cmd": "commit -m c1",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "add c",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added c\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nChanges to be committed:\n   new file: c\n"
+  },
+  {
+   "cmd": "commit -m c2",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    c1\n\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "On branch master\nError: Index file <TMP>/.git/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+  },
+  {
+   "cmd": "add c",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Index file <TMP>/.git/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+  },
+  {
+   "cmd": "commit -m must not run",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Index file <TMP>/.git/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+  },
+  {
+   "cmd": "cat .git/index",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "{ not json"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "commit -m nothing",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "nothing to commit, working tree clean\n"
+  }
+ ],
+ "missing_blob_during_checkout": [
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "add a.txt b.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added a.txt\nAdded b.txt\n"
+  },
+  {
+   "cmd": "commit -m c1",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "checkout dev -b",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created new branch dev\nSwitched to branch dev\n"
+  },
+  {
+   "cmd": "add a.txt b.txt c.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added a.txt\nAdded b.txt\nAdded c.txt\n"
+  },
+  {
+   "cmd": "commit -m c2",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch dev\n"
+  },
+  {
+   "cmd": "checkout master",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch master\n"
+  },
+  {
+   "cmd": "checkout dev",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Object <HASH> not found\n"
+  },
+  {
+   "cmd": "cat .git/HEAD",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "ref: refs/heads/dev\n"
+  },
+  {
+   "cmd": "cat a.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "4\n"
+  },
+  {
+   "cmd": "cat b.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "2\n"
+  },
+  {
+   "cmd": "cat c.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "<missing>"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch dev\n\nChanges to be committed:\n   deleted: c.txt\n   modified: a.txt\n\nChanges not staged for commit:\n   modified: a.txt\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    c1\n\n"
+  }
+ ],
+ "missing_tree_objects": [
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "add src y.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added 1 files from directory src\nAdded y.txt\n"
+  },
+  {
+   "cmd": "commit -m c1",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\nWarning: Could not read tree <HASH>: Object <HASH> not found\n\nChanges to be committed:\n   new file: src/x.py\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    c1\n\n"
+  },
+  {
+   "cmd": "checkout other -b",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Warning: Could not read tree <HASH>: Object <HASH> not found\nError: Object <HASH> not found\n"
+  },
+  {
+   "cmd": "checkout master",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Warning: Could not read tree <HASH>: Object <HASH> not found\nError: Object <HASH> not found\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\nWarning: Could not read tree <HASH>: Object <HASH> not found\n\nChanges to be committed:\n   new file: src/x.py\n   new file: y.txt\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    c1\n\n"
+  },
+  {
+   "cmd": "checkout other",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Warning: Could not read tree <HASH>: Object <HASH> not found\nError: Object <HASH> not found\n"
+  }
+ ],
+ "nested_directories": [
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "add src top.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added 2 files from directory src\nAdded top.txt\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nChanges to be committed:\n   new file: src/m.py\n   new file: src/pkg/x.py\n   new file: top.txt\n"
+  },
+  {
+   "cmd": "commit -m nested",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nChanges not staged for commit:\n   modified: src/pkg/x.py\n"
+  },
+  {
+   "cmd": "add src",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added 2 files from directory src\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nChanges to be committed:\n   modified: src/pkg/x.py\n"
+  },
+  {
+   "cmd": "commit -m v2",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "checkout other -b",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created new branch other\nSwitched to branch other\n"
+  },
+  {
+   "cmd": "add src",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added 3 files from directory src\n"
+  },
+  {
+   "cmd": "commit -m on other",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch other\n"
+  },
+  {
+   "cmd": "checkout master",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "cat src/pkg/x.py",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "x changed\n"
+  },
+  {
+   "cmd": "checkout other",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch other\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    on other\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    v2\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    nested\n\n"
+  },
+  {
+   "cmd": "add .",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added 4 files from directory .\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch other\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "add emptydir",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Directory emptydir already up to date\n"
+  },
+  {
+   "cmd": "add src",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added 3 files from directory src\n"
+  },
+  {
+   "cmd": "add missing.txt",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Path missing.txt not found\n"
+  },
+  {
+   "cmd": "add top.txt missing.txt src",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Added top.txt\nError: Path missing.txt not found\n"
+  }
+ ],
+ "nothing_to_commit": [
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "commit -m empty",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "nothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "add a.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added a.txt\n"
+  },
+  {
+   "cmd": "commit -m first",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "add a.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added a.txt\n"
+  },
+  {
+   "cmd": "commit -m again",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "nothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "commit -m ",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "nothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    first\n\n"
+  }
+ ],
+ "outside_a_repository": [
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Not a git repository\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Not a git repository\n"
+  },
+  {
+   "cmd": "add x",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Not a git repository\n"
+  },
+  {
+   "cmd": "commit -m m",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Not a git repository\n"
+  },
+  {
+   "cmd": "checkout x",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Not a git repository\n"
+  },
+  {
+   "cmd": "branch",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Not a git repository\n"
+  },
+  {
+   "cmd": "branch x",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Not a git repository\n"
+  },
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Repository already exists\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
+  }
+ ],
+ "sequential_commits_nested": [
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "add src",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added 1 files from directory src\n"
+  },
+  {
+   "cmd": "commit -m one",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "branch old",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created branch old\n"
+  },
+  {
+   "cmd": "add src/b.py",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added src/b.py\n"
+  },
+  {
+   "cmd": "commit -m two",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "add docs",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added 1 files from directory docs\n"
+  },
+  {
+   "cmd": "commit -m three",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nChanges not staged for commit:\n   modified: src/a.py\n"
+  },
+  {
+   "cmd": "add src/a.py",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added src/a.py\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nChanges to be committed:\n   modified: src/a.py\n"
+  },
+  {
+   "cmd": "commit -m four",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    four\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    three\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    two\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    one\n\n"
+  },
+  {
+   "cmd": "checkout old",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch old\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch old\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "cat src/a.py",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "a\n"
+  },
+  {
+   "cmd": "cat src/b.py",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "<missing>"
+  },
+  {
+   "cmd": "checkout master",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "cat src/a.py",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "a changed\n"
+  },
+  {
+   "cmd": "cat src/b.py",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "b\n"
+  },
+  {
+   "cmd": "cat docs/readme.md",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "r\n"
+  }
+ ],
+ "staging_deletions": [
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "add .",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added 4 files from directory .\n"
+  },
+  {
+   "cmd": "commit -m one",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nDeleted files:\n   deleted: a.txt\n"
+  },
+  {
+   "cmd": "add a.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Removed a.txt\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nChanges to be committed:\n   deleted: a.txt\n"
+  },
+  {
+   "cmd": "commit -m drop a",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    drop a\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    one\n\n"
+  },
+  {
+   "cmd": "add src",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added 1 files from directory src\nRemoved 1 files from directory src\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nChanges to be committed:\n   deleted: src/x.py\n"
+  },
+  {
+   "cmd": "commit -m drop x",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nDeleted files:\n   deleted: src/y.py\n"
+  },
+  {
+   "cmd": "add src",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Removed src\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nChanges to be committed:\n   deleted: src/y.py\n"
+  },
+  {
+   "cmd": "commit -m drop src",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "add src",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Path src not found\n"
+  },
+  {
+   "cmd": "add never.txt",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Path never.txt not found\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nChanges not staged for commit:\n   modified: b.txt\n"
+  },
+  {
+   "cmd": "add .",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added 2 files from directory .\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nChanges to be committed:\n   modified: b.txt\n   new file: n.txt\n"
+  },
+  {
+   "cmd": "commit -m sync",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "add b.txt n.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Removed b.txt\nRemoved n.txt\n"
+  },
+  {
+   "cmd": "commit -m empty",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "log",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    empty\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    sync\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    drop src\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    drop x\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    drop a\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    one\n\n"
+  },
+  {
+   "cmd": "add emptied",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added 1 files from directory emptied\n"
+  },
+  {
+   "cmd": "commit -m dir",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nDeleted files:\n   deleted: emptied/f\n"
+  },
+  {
+   "cmd": "add emptied",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Removed 1 files from directory emptied\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nChanges to be committed:\n   deleted: emptied/f\n"
+  }
+ ],
+ "truncated_blob": [
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "add a.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added a.txt\n"
+  },
+  {
+   "cmd": "add a.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added a.txt\n"
+  },
+  {
+   "cmd": "commit -m c1",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "checkout other -b",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Error -5 while decompressing data: incomplete or truncated stream\n"
+  },
+  {
+   "cmd": "checkout master",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Error -5 while decompressing data: incomplete or truncated stream\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nDeleted files:\n   deleted: a.txt\n"
+  }
+ ]
+}
