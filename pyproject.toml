@@ -1,0 +1,9 @@
+# Minimal config for Stage 1 (test tooling only).
+# Packaging metadata (name, version, entry point, ...) is added in Stage 8.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+# A known-bug test that unexpectedly passes is a failure: it means a fix landed
+# and its marker must be removed, so the regression suite can never go stale.
+xfail_strict = true
+addopts = "-ra"
