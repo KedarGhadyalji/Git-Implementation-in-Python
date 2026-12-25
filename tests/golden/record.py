@@ -20,10 +20,10 @@ if __name__ == "__main__":
     ap.add_argument("--out", type=Path, default=HERE / "cli_transcripts.json")
     ap.add_argument("--only", nargs="*", help="re-record just these scenarios")
     a = ap.parse_args()
-    data = json.loads(a.out.read_text()) if a.out.exists() and a.only else {}
+    data = json.loads(a.out.read_text(encoding="utf-8")) if a.out.exists() and a.only else {}
     for name, steps in SCENARIOS.items():
         if a.only and name not in a.only:
             continue
         data[name] = run_scenario(a.entry.resolve(), steps)
         print(f"recorded {name}: {len(data[name])} transcript entries")
-    a.out.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
+    a.out.write_bytes((json.dumps(data, indent=1, sort_keys=True) + "\n").encode("utf-8"))

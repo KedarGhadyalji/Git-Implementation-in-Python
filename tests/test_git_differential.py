@@ -139,7 +139,7 @@ class Ours:
 
 
 def worktree(root: Path) -> Dict[str, str]:
-    return {str(p.relative_to(root)): p.read_text()
+    return {p.relative_to(root).as_posix(): p.read_bytes().decode("utf-8")
             for p in sorted(root.rglob("*")) if p.is_file() and ".git" not in p.parts}
 
 
@@ -238,7 +238,7 @@ def apply(op: tuple, ours: Ours, real: RealGit) -> Dict[str, Tuple[bool, bool]]:
         root = side.root
         if kind == "write":
             (root / a[0]).parent.mkdir(parents=True, exist_ok=True)
-            (root / a[0]).write_text(a[1])
+            (root / a[0]).write_bytes(a[1].encode("utf-8"))  # not write_text: no CRLF
         elif kind == "rm":
             (root / a[0]).unlink()
         elif kind == "rmdir":

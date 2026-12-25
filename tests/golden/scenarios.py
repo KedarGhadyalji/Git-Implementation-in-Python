@@ -246,10 +246,29 @@ def _tree_entries(tmp: Path, tree_hash: str):
     return out
 
 
+# Windows spells "file or folder is missing" differently from POSIX.
+_MISSING = "[Errno 2] No such file or directory"
+_WINDOWS_MISSING = (
+    "[WinError 3] The system cannot find the path specified",
+    "[WinError 2] The system cannot find the file specified",
+)
+
+
 def normalise(text: str, tmp: Path) -> str:
-    text = text.replace(str(tmp), "<TMP>")
+    root = str(tmp)
+    # the temp dir as printed directly, and as repr() prints it inside OSError
+    # messages (where Windows backslashes are doubled)
+    for form in (root.replace("\\", "\\\\"), root):
+        text = text.replace(form, "<TMP>")
+    # Windows: show everything below the temp dir with forward slashes
+    text = re.sub(r"<TMP>[^\s'\"]*", lambda m: re.sub(r"\\+", "/", m.group(0)), text)
+    for msg in _WINDOWS_MISSING:
+        text = text.replace(msg, _MISSING)
     text = re.sub(r"\b[0-9a-f]{40}\b", "<HASH>", text)
     text = re.sub(r"(?m)^Date: .*$", "Date: <DATE>", text)
+    # Python 3.13.9 prints the choices without quotes; every other version quotes them.
+    text = re.sub(r"\(choose from ([^)]*)\)",
+                  lambda m: "(choose from " + m.group(1).replace("'", "") + ")", text)
     # argparse's own help text varies by Python version; map to one canonical form.
     text = text.replace("optional arguments:", "options:")  # 3.9 -> 3.10+
     text = re.sub(r"(-[A-Za-z]) ([A-Z_]+), (--[a-z-]+) \2", r"\1, \3 \2", text)  # 3.13
@@ -274,7 +293,7 @@ def run_scenario(entry: Path, steps: List[Step]) -> List[dict]:
                 })
             elif kind == "write":
                 (tmp / a[0]).parent.mkdir(parents=True, exist_ok=True)
-                (tmp / a[0]).write_text(a[1])
+                (tmp / a[0]).write_bytes(a[1].encode("utf-8"))  # not write_text: no CRLF
             elif kind == "remove":
                 (tmp / a[0]).unlink()
             elif kind == "rmtree":
@@ -284,7 +303,7 @@ def run_scenario(entry: Path, steps: List[Step]) -> List[dict]:
             elif kind == "read":
                 f = tmp / a[0]
                 transcript.append({"cmd": f"cat {a[0]}", "exit": 0,
-                                   "stdout": normalise(f.read_text(), tmp) if f.exists() else "<missing>",
+                                   "stdout": normalise(f.read_bytes().decode("utf-8"), tmp) if f.exists() else "<missing>",
                                    "stderr": ""})
             elif kind == "corrupt_index":
                 (tmp / ".git" / "index").write_text("{ not json")

@@ -11,7 +11,7 @@ import pytest
 from tests.golden.scenarios import SCENARIOS, run_scenario
 
 ROOT = Path(__file__).resolve().parent.parent
-GOLDEN = json.loads((ROOT / "tests" / "golden" / "cli_transcripts.json").read_text())
+GOLDEN = json.loads((ROOT / "tests" / "golden" / "cli_transcripts.json").read_text(encoding="utf-8"))
 
 
 def test_every_scenario_has_a_recorded_transcript():

@@ -23,12 +23,14 @@ def known_bug(code: str, stage: int, reason: str):
 def write(repo: spawn.Repository, rel: str, text: str) -> Path:
     p = repo.path / rel
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text)
+    # Bytes, not write_text(): on Windows write_text turns "\n" into "\r\n",
+    # which changes the content and therefore the blob hash.
+    p.write_bytes(text.encode("utf-8"))
     return p
 
 
 def read(repo: spawn.Repository, rel: str) -> str:
-    return (repo.path / rel).read_text()
+    return (repo.path / rel).read_bytes().decode("utf-8")
 
 
 def head_commit(repo: spawn.Repository) -> str | None:

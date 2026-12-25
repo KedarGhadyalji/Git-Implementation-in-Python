@@ -15,7 +15,7 @@
   {
    "cmd": "frobnicate",
    "exit": 2,
-   "stderr": "usage: main.py [-h] {init,add,commit,checkout,branch,log,status} ...\nmain.py: error: argument command: invalid choice: 'frobnicate' (choose from 'init', 'add', 'commit', 'checkout', 'branch', 'log', 'status')\n",
+   "stderr": "usage: main.py [-h] {init,add,commit,checkout,branch,log,status} ...\nmain.py: error: argument command: invalid choice: 'frobnicate' (choose from init, add, commit, checkout, branch, log, status)\n",
    "stdout": ""
   },
   {
