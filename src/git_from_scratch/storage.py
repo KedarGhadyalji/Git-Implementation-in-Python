@@ -6,6 +6,15 @@ from pathlib import Path
 from .objects import GitObject
 
 
+def write_text_lf(path: Path, text: str) -> None:
+    """Write *text* as UTF-8 with ``\\n`` line endings on every operating system.
+
+    ``Path.write_text`` would produce ``\\r\\n`` on Windows, whereas Git itself
+    always writes ``\\n`` to HEAD, refs and the like.
+    """
+    path.write_bytes(text.encode("utf-8"))
+
+
 class ObjectStore:
     """Reads and writes Git objects below an ``objects`` directory."""
 

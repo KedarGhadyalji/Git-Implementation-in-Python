@@ -11,7 +11,7 @@ from typing import Dict
 
 from .errors import CorruptIndexError
 from .objects import Tree
-from .storage import ObjectStore
+from .storage import ObjectStore, write_text_lf
 
 
 class Index:
@@ -56,7 +56,7 @@ class Index:
 
     def save(self, entries: Dict[str, str]) -> None:
         # KNOWN ISSUE (audit G): not an atomic write.
-        self.path.write_text(json.dumps(entries, indent=2))
+        write_text_lf(self.path, json.dumps(entries, indent=2))
 
 
 def write_tree(store: ObjectStore, entries: Dict[str, str]) -> str:
