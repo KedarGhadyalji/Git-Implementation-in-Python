@@ -3,18 +3,38 @@
 Methods return data (or raise); they never print. Formatting is the job of
 :mod:`git_from_scratch.cli`.
 """
+
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from enum import Enum
-from pathlib import Path
+from pathlib import Path, PurePath
 from typing import Dict, Iterator, List, Optional, Set, Tuple
 
 from .index import Index, read_tree, write_tree
 from .objects import Blob, Commit, GitObject, Tree
-from .storage import ObjectStore
+from .storage import ObjectStore, write_text_lf
 
 DEFAULT_AUTHOR = "Spawn User <user@Spawn.com>"
+
+
+def index_key(path: PurePath, root: PurePath) -> str:
+    """The index/tree form of a path inside the repository: relative to *root*,
+    always with forward slashes. (``str(path)`` would use backslashes on Windows,
+    but trees are split on ``/``.)"""
+    return path.relative_to(root).as_posix()
+
+
+def normalise_separators(path: str) -> str:
+    """Turn the operating system's separator in a typed path into ``/``.
+
+    A no-op on POSIX, where a backslash is an ordinary filename character.
+    """
+    for sep in (os.sep, os.altsep):
+        if sep and sep != "/":
+            path = path.replace(sep, "/")
+    return path
 
 
 class CheckoutOutcome(Enum):
@@ -91,7 +111,7 @@ class Repository:
         self.heads_dir.mkdir()
 
         # create initial HEAD pointing to a branch
-        self.head_file.write_text("ref: refs/heads/master\n")
+        write_text_lf(self.head_file, "ref: refs/heads/master\n")
 
         self.save_index({})
 
@@ -138,7 +158,7 @@ class Repository:
         blob_hash = self.store_object(blob)
         # Update index to include the file
         index = self.load_index()
-        index[path] = blob_hash
+        index[normalise_separators(path)] = blob_hash
         self.save_index(index)
 
     def add_directory(self, path: str) -> Tuple[int, int]:
@@ -165,13 +185,13 @@ class Repository:
                 blob = Blob(content)
                 blob_hash = self.store_object(blob)
                 # update index
-                rel_path = str(file_path.relative_to(self.path))
+                rel_path = index_key(file_path, self.path)
                 index[rel_path] = blob_hash
                 seen.add(rel_path)
                 added_count += 1
 
         # stage deletions: tracked files below this directory that are gone
-        rel_dir = full_path.relative_to(self.path).as_posix()
+        rel_dir = index_key(full_path, self.path)
         prefix = "" if rel_dir == "." else rel_dir + "/"
         gone = [k for k in index if k.startswith(prefix) and k not in seen]
         for key in gone:
@@ -204,7 +224,7 @@ class Repository:
         Matches the file itself or, if it was a directory, everything below it.
         Returns how many index entries were removed.
         """
-        key = Path(path).as_posix()
+        key = Path(normalise_separators(path)).as_posix()
         prefix = key.rstrip("/") + "/"
         index = self.load_index()
         doomed = [k for k in index if k == key or k.startswith(prefix)]
@@ -235,7 +255,7 @@ class Repository:
 
     def set_branch_commit(self, current_branch: str, commit_hash: str) -> None:
         branch_file = self.heads_dir / current_branch
-        branch_file.write_text(commit_hash + "\n")
+        write_text_lf(branch_file, commit_hash + "\n")
 
     def head_commit(self) -> Optional[str]:
         """Hash of the commit the current branch points at (None if no commits)."""
@@ -325,7 +345,9 @@ class Repository:
                 prev_commit_object = self.load_object(previous_commit_hash)
                 prev_commit = Commit.from_content(prev_commit_object.content)
                 if prev_commit.tree_hash:
-                    files_to_clear = set(self.build_index_from_tree(prev_commit.tree_hash))
+                    files_to_clear = set(
+                        self.build_index_from_tree(prev_commit.tree_hash)
+                    )
         except Exception:
             files_to_clear = set()
 
@@ -345,11 +367,15 @@ class Repository:
         # KNOWN ISSUE (audit B): HEAD moves and tracked files are deleted before
         # anything is verified, so a failure below leaves a half-switched repo,
         # and uncommitted work is overwritten without any check.
-        self.head_file.write_text(f"ref: refs/heads/{branch}\n")
+        write_text_lf(self.head_file, f"ref: refs/heads/{branch}\n")
 
         # restore working directory
         self.restore_working_directory(branch, files_to_clear)
-        return CheckoutOutcome.CREATED_AND_SWITCHED if created else CheckoutOutcome.SWITCHED
+        return (
+            CheckoutOutcome.CREATED_AND_SWITCHED
+            if created
+            else CheckoutOutcome.SWITCHED
+        )
 
     def restore_tree(self, tree_hash: str, path: Path) -> None:
         tree_obj = self.load_object(tree_hash)
@@ -428,7 +454,7 @@ class Repository:
         # figure out all the files present within the working directory
         working_files: Dict[str, str] = {}  # file name -> hash
         for item in self.get_all_files():
-            rel_path = str(item.relative_to(self.path))
+            rel_path = index_key(item, self.path)
 
             try:
                 content = item.read_bytes()
