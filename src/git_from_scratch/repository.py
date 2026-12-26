@@ -3,7 +3,6 @@
 Methods return data (or raise); they never print. Formatting is the job of
 :mod:`git_from_scratch.cli`.
 """
-
 from __future__ import annotations
 
 import os
@@ -345,9 +344,7 @@ class Repository:
                 prev_commit_object = self.load_object(previous_commit_hash)
                 prev_commit = Commit.from_content(prev_commit_object.content)
                 if prev_commit.tree_hash:
-                    files_to_clear = set(
-                        self.build_index_from_tree(prev_commit.tree_hash)
-                    )
+                    files_to_clear = set(self.build_index_from_tree(prev_commit.tree_hash))
         except Exception:
             files_to_clear = set()
 
@@ -371,11 +368,7 @@ class Repository:
 
         # restore working directory
         self.restore_working_directory(branch, files_to_clear)
-        return (
-            CheckoutOutcome.CREATED_AND_SWITCHED
-            if created
-            else CheckoutOutcome.SWITCHED
-        )
+        return CheckoutOutcome.CREATED_AND_SWITCHED if created else CheckoutOutcome.SWITCHED
 
     def restore_tree(self, tree_hash: str, path: Path) -> None:
         tree_obj = self.load_object(tree_hash)
