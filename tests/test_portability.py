@@ -6,6 +6,7 @@ these keep protecting the fix even where the original bug cannot happen.
 """
 import os
 import pathlib
+import re
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 import pytest
@@ -107,12 +108,27 @@ def test_normalise_handles_paths_inside_os_error_messages():
 
 
 def test_normalise_leaves_posix_output_alone():
-    tmp = Path("/tmp/golden-xyz")
+    # PurePosixPath, not Path: a Path with a fixed POSIX location renders with backslashes on Windows
+    tmp = PurePosixPath("/tmp/golden-xyz")
     text = "Error: [Errno 2] No such file or directory: '/tmp/golden-xyz/.git/x'\n"
     assert normalise(text, tmp) == "Error: [Errno 2] No such file or directory: '<TMP>/.git/x'\n"
 
 
 def test_normalise_accepts_argparse_choices_with_or_without_quotes():
     # Python 3.13.9 omits the quotes; other versions include them
-    assert normalise("(choose from 'a', 'b')", Path("/x")) == "(choose from a, b)"
-    assert normalise("(choose from a, b)", Path("/x")) == "(choose from a, b)"
+    assert normalise("(choose from 'a', 'b')", PurePosixPath("/x")) == "(choose from a, b)"
+    assert normalise("(choose from a, b)", PurePosixPath("/x")) == "(choose from a, b)"
+
+
+# -- guard: the bug class behind the Windows-only test failure -----------------
+def test_tests_never_give_path_a_fixed_posix_location():
+    """A Path built from a fixed POSIX location renders with backslashes on
+    Windows, so comparing it with POSIX text fails there but not on Linux.
+    Use PurePosixPath for such values."""
+    bad = re.compile(r"(?<![A-Za-z])Path\(\s*r?[\"']/")
+    offenders = []
+    for f in sorted(Path(__file__).parent.rglob("*.py")):
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if bad.search(line):
+                offenders.append(f"{f.name}:{n}")
+    assert not offenders, offenders
