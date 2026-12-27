@@ -33,3 +33,11 @@ class BranchConflictError(BranchError):
 
 class CurrentBranchError(BranchError):
     """The operation is not allowed on the branch that is checked out."""
+
+
+class UnsafePathError(GitError):
+    """A path leads outside the repository or into its own folder."""
+
+
+class CheckoutConflictError(GitError):
+    """Checking out would overwrite or delete work that is not committed."""
