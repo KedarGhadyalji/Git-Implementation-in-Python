@@ -41,3 +41,19 @@ class UnsafePathError(GitError):
 
 class CheckoutConflictError(GitError):
     """Checking out would overwrite or delete work that is not committed."""
+
+
+class NotARepositoryError(GitError):
+    """There is no repository here or in any folder above."""
+
+
+class CorruptRepositoryError(GitError):
+    """A stored object or reference is missing, damaged or not what it claims."""
+
+
+class ObjectNotFoundError(CorruptRepositoryError, FileNotFoundError):
+    """An object that should be in the store is not there."""
+
+
+class InvalidCommitError(GitError):
+    """An author or message that cannot be written into a commit safely."""
