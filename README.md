@@ -14,6 +14,67 @@
 
 ---
 
+## How it works
+
+```mermaid
+flowchart LR
+    W[working files] -- add --> I[index]
+    I -- commit --> C[commit, tree, blob objects]
+    C -- checkout --> W
+    B[branch] --> C
+    H[HEAD] --> B
+```
+
+Every object is stored as `zlib("<type> <size>\0" + content)` under the SHA-1 of that data. A **blob** holds file contents, a **tree** lists a folder, and a **commit** points to a tree and its parent. A **branch** is a small file holding a commit hash, and **HEAD** names the current branch. See [DEVELOPER.md](DEVELOPER.md) for the architecture and [RESULTS.md](RESULTS.md) for test results.
+
+## Example
+
+```console
+$ pygit init
+Initialized empty Git repository in /tmp/ex/.pygit
+$ pygit add a.txt
+Added a.txt
+$ pygit commit -m "Add a"
+Created commit 5e9f9a9185bd1c9e932c7d02dc61490cc8d4ebd8 on branch master
+$ pygit checkout -b feature
+Created new branch feature
+Switched to branch feature
+$ pygit add b.txt
+Added b.txt
+$ pygit status
+On branch feature
+
+Changes to be committed:
+   new file: b.txt
+```
+
+A checkout that would lose work is refused:
+
+```console
+$ pygit checkout feature
+Error: Checkout would lose uncommitted or untracked work in:
+  b.txt
+Commit or move these first. Nothing was changed.
+```
+
+## How this differs from Git
+
+| Area                               | Git                   | This project       |
+| ---------------------------------- | --------------------- | ------------------ |
+| Data folder                        | `.git`                | `.pygit`           |
+| Index                              | binary                | JSON               |
+| Objects                            | loose and packed      | loose only         |
+| Ignore rules                       | `.gitignore`          | not read           |
+| Merge, diff, remotes, tags, reflog | yes                   | no                 |
+| `branch -d`                        | refuses unmerged work | does not check     |
+| File modes                         | executable bit, links | regular files only |
+
+## Known limitations
+
+- **`pygit add .` stages everything**, including `.venv` and any secret files. Add files or folders by name.
+- There is no locking, so do not run two commands on one repository at once.
+- A checkout that is killed partway (or loses power) is not rolled back.
+
 ## Clone the Project
 
 ```bash
