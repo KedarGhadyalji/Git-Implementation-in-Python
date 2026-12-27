@@ -12,7 +12,6 @@ accepts) are left out; tests/test_refnames.py covers those. Differences that are
 ``checkout -b`` run before the first commit and lets ``branch -d`` refuse an
 unmerged branch; neither is exercised here (``branch -D`` is used for Git).
 """
-
 import os
 import shutil
 import subprocess
@@ -26,109 +25,42 @@ from tests.helpers import write
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git not installed")
 
 ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-ENV.update(
-    GIT_CONFIG_GLOBAL=os.devnull,
-    GIT_CONFIG_SYSTEM=os.devnull,
-    GIT_AUTHOR_NAME="t",
-    GIT_AUTHOR_EMAIL="t@t",
-    GIT_COMMITTER_NAME="t",
-    GIT_COMMITTER_EMAIL="t@t",
-)
+ENV.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull,
+           GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
 
-B = lambda n: ("branch", n)  # noqa: E731  create
-D = lambda n: ("delete", n)  # noqa: E731
-CO = lambda n: ("checkout", n)  # noqa: E731
-COB = lambda n: ("checkout_b", n)  # noqa: E731
+B = lambda n: ("branch", n)            # noqa: E731  create
+D = lambda n: ("delete", n)            # noqa: E731
+CO = lambda n: ("checkout", n)         # noqa: E731
+COB = lambda n: ("checkout_b", n)      # noqa: E731
 
 SCENARIOS = {
     "create_and_refuse_duplicates": [
-        B("a"),
-        B("a"),
-        B("b"),
-        COB("b"),
-        CO("master"),
-        B("c/d"),
-        B("c/d"),
+        B("a"), B("a"), B("b"), COB("b"), CO("master"), B("c/d"), B("c/d"),
     ],
     "nested_names_and_conflicts": [
-        B("feature/login"),
-        B("feature"),
-        B("feature/login/deep"),
-        B("feature/signup"),
-        B("x/y/z"),
-        B("x/y"),
-        B("x"),
+        B("feature/login"), B("feature"), B("feature/login/deep"), B("feature/signup"),
+        B("x/y/z"), B("x/y"), B("x"),
     ],
     "delete_rules": [
-        B("old"),
-        D("old"),
-        D("old"),
-        D("master"),
-        COB("other"),
-        D("other"),
-        D("master"),
-        CO("other"),
+        B("old"), D("old"), D("old"), D("master"), COB("other"), D("other"), D("master"), CO("other"),
     ],
     "deleting_nested_frees_the_parent_name": [
-        B("f/x"),
-        B("f/y"),
-        B("f"),
-        D("f/x"),
-        B("f"),
-        D("f/y"),
-        B("f"),
-        D("f/x"),
+        B("f/x"), B("f/y"), B("f"), D("f/x"), B("f"), D("f/y"), B("f"), D("f/x"),
     ],
     "checkout_rules": [
-        COB("dup"),
-        COB("dup"),
-        CO("master"),
-        CO("dup"),
-        CO("missing"),
-        CO("dup"),
-        COB("n/m"),
-        CO("n"),
+        COB("dup"), COB("dup"), CO("master"), CO("dup"), CO("missing"), CO("dup"), COB("n/m"), CO("n"),
     ],
     "folder_name_is_not_a_branch": [
-        B("feature/x"),
-        CO("feature"),
-        D("feature"),
-        CO("feature/x"),
-        CO("master"),
-        D("feature/x"),
+        B("feature/x"), CO("feature"), D("feature"), CO("feature/x"), CO("master"), D("feature/x"),
     ],
     "invalid_names_are_refused_by_both": [
-        B("bad name"),
-        B("a..b"),
-        B("x.lock"),
-        B("a~b"),
-        B("a^b"),
-        B("a:b"),
-        B("a?b"),
-        B("a*b"),
-        B("a[b"),
-        B("/a"),
-        B("a/"),
-        B("a//b"),
-        B("a."),
-        B("a/.b"),
-        B("a@{b"),
-        B("HEAD"),
-        COB("bad name"),
-        COB("a..b"),
-        CO("a..b"),
-        D("a..b"),
+        B("bad name"), B("a..b"), B("x.lock"), B("a~b"), B("a^b"), B("a:b"), B("a?b"), B("a*b"),
+        B("a[b"), B("/a"), B("a/"), B("a//b"), B("a."), B("a/.b"), B("a@{b"), B("HEAD"),
+        COB("bad name"), COB("a..b"), CO("a..b"), D("a..b"),
     ],
     "valid_unusual_names_are_accepted_by_both": [
-        B("v1.0"),
-        B("release-1.2"),
-        B("UPPER"),
-        B("a.b"),
-        B("x@y"),
-        B("0"),
-        B("a/b/c/d/e"),
-        COB("hotfix/2024-01-01"),
-        CO("v1.0"),
+        B("v1.0"), B("release-1.2"), B("UPPER"), B("a.b"), B("x@y"), B("0"), B("a/b/c/d/e"),
+        COB("hotfix/2024-01-01"), CO("v1.0"),
     ],
 }
 
@@ -150,9 +82,7 @@ class Pair:
         self._git("commit", "-q", "-m", "c1")
 
     def _git(self, *args):
-        return subprocess.run(
-            ["git", *args], cwd=self.git_root, env=ENV, text=True, capture_output=True
-        )
+        return subprocess.run(["git", *args], cwd=self.git_root, env=ENV, text=True, capture_output=True)
 
     def run(self, op):
         kind, name = op
@@ -163,15 +93,9 @@ class Pair:
                 self.repo.delete_branch(name)
                 ours = True
             elif kind == "checkout":
-                ours = (
-                    self.repo.checkout(name, False)
-                    is git_from_scratch.CheckoutOutcome.SWITCHED
-                )
+                ours = self.repo.checkout(name, False) is git_from_scratch.CheckoutOutcome.SWITCHED
             else:
-                ours = (
-                    self.repo.checkout(name, True)
-                    is git_from_scratch.CheckoutOutcome.CREATED_AND_SWITCHED
-                )
+                ours = self.repo.checkout(name, True) is git_from_scratch.CheckoutOutcome.CREATED_AND_SWITCHED
         except GitError:
             ours = False
         git = {
@@ -183,16 +107,11 @@ class Pair:
         return ours, git
 
     def branches(self):
-        theirs = self._git(
-            "for-each-ref", "--format=%(refname:short)", "refs/heads"
-        ).stdout.split()
+        theirs = self._git("for-each-ref", "--format=%(refname:short)", "refs/heads").stdout.split()
         return self.repo.list_branches(), sorted(theirs)
 
     def current(self):
-        return (
-            self.repo.get_current_branch(),
-            self._git("symbolic-ref", "--short", "HEAD").stdout.strip(),
-        )
+        return self.repo.get_current_branch(), self._git("symbolic-ref", "--short", "HEAD").stdout.strip()
 
 
 @pytest.mark.parametrize("name", sorted(SCENARIOS))
