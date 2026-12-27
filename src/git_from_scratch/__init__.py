@@ -3,6 +3,8 @@ from .objects import Blob, Commit, GitObject, Tree
 from .repository import AddResult, CheckoutOutcome, Repository, StatusReport
 from .storage import ObjectStore
 
+__version__ = "1.0.0"
+
 __all__ = [
     "AddResult",
     "Blob",
