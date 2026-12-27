@@ -4,13 +4,13 @@
 
 ## Features
 
-- Initialize a repository
-- Add files or directories to the staging area
-- Create commits
-- View commit history
-- Check repository status
-- Create, list, delete, and switch branches
-- Stores objects using SHA-1 hashes and zlib compression
+* Initialize a repository
+* Add files or directories to the staging area
+* Create commits
+* View commit history
+* Check repository status
+* Create, list, delete, and switch branches
+* Stores objects using SHA-1 hashes and zlib compression
 
 ---
 
@@ -59,21 +59,21 @@ Commit or move these first. Nothing was changed.
 
 ## How this differs from Git
 
-| Area                               | Git                   | This project       |
-| ---------------------------------- | --------------------- | ------------------ |
-| Data folder                        | `.git`                | `.pygit`           |
-| Index                              | binary                | JSON               |
-| Objects                            | loose and packed      | loose only         |
-| Ignore rules                       | `.gitignore`          | not read           |
-| Merge, diff, remotes, tags, reflog | yes                   | no                 |
-| `branch -d`                        | refuses unmerged work | does not check     |
-| File modes                         | executable bit, links | regular files only |
+| Area | Git | This project |
+|---|---|---|
+| Data folder | `.git` | `.pygit` |
+| Index | binary | JSON |
+| Objects | loose and packed | loose only |
+| Ignore rules | `.gitignore` | not read |
+| Merge, diff, remotes, tags, reflog | yes | no |
+| `branch -d` | refuses unmerged work | does not check |
+| File modes | executable bit, links | regular files only |
 
 ## Known limitations
 
-- **`pygit add .` stages everything**, including `.venv` and any secret files. Add files or folders by name.
-- There is no locking, so do not run two commands on one repository at once.
-- A checkout that is killed partway (or loses power) is not rolled back.
+* **`pygit add .` stages everything**, including `.venv` and any secret files. Add files or folders by name.
+* There is no locking, so do not run two commands on one repository at once.
+* A checkout that is killed partway (or loses power) is not rolled back.
 
 ## Clone the Project
 
@@ -86,7 +86,7 @@ cd Git-Implementation-in-Python
 
 ## Requirements
 
-- Python 3.9 or newer (no other runtime dependencies)
+* Python 3.9 or newer (no other runtime dependencies)
 
 No external libraries are required—everything uses Python's standard library.
 
