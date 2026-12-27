@@ -133,6 +133,10 @@ The repository data lives in `.pygit`, so a real Git repository's `.git` folder 
 
 Known limitation: on a case-insensitive file system, switching between branches that differ only in the letter case of a file name is refused.
 
+## Errors and integrity
+
+Failed commands print `Error: ...` to stderr and exit with status 1. Commands work from any folder inside the repository. Every object is checked against its hash when read, and objects, the index, branches and HEAD are written atomically. There is no locking, so do not run two commands on one repository at once.
+
 ## License
 
 This project is available under the MIT License.
