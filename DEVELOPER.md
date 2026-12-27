@@ -1,5 +1,7 @@
 # DEVELOPER.md — Git-Implementation-in-Python (Git Clone) Technical Handbook
 
+> **Status note:** this handbook describes the original single-file version. Since then the code was split into `src/git_from_scratch/`, the data folder became `.pygit`, and the data-loss bugs in commit, branch and checkout were fixed. A full rewrite comes with the documentation stage.
+>
 > Written for the returning maintainer. Read this before touching the code. It explains the *why*, not just the *what*.
 >
 > This is a small, single-file project (`main.py`, ~500 lines), so this handbook is proportionately shorter than the author's other projects — sections that don't apply to a single-file CLI tool (frontend flow, database, external services, environment variables, etc.) are marked as not applicable rather than padded out.
