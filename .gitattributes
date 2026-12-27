@@ -1,0 +1,2 @@
+# Keep LF line endings on every system, so tests see the same bytes in CI.
+* text=auto eol=lf
