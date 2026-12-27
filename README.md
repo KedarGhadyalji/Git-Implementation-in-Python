@@ -4,13 +4,13 @@
 
 ## Features
 
-* Initialize a repository
-* Add files or directories to the staging area
-* Create commits
-* View commit history
-* Check repository status
-* Create, list, delete, and switch branches
-* Stores objects using SHA-1 hashes and zlib compression
+- Initialize a repository
+- Add files or directories to the staging area
+- Create commits
+- View commit history
+- Check repository status
+- Create, list, delete, and switch branches
+- Stores objects using SHA-1 hashes and zlib compression
 
 ---
 
@@ -25,102 +25,122 @@ cd Git-Implementation-in-Python
 
 ## Requirements
 
-* Python 3.10+ (or newer)
+- Python 3.9 or newer (no other runtime dependencies)
 
 No external libraries are required—everything uses Python's standard library.
 
 ---
+
+## Installation
+
+From the project folder, preferably inside a virtual environment:
+
+```
+python -m pip install .
+```
+
+This adds the `pygit` command. `python main.py <command>` also works without installing.
+
+## Development
+
+```
+python -m pip install -e ".[dev]"
+ruff check .
+python -m pytest
+```
+
+GitHub Actions runs the linter, the tests on Linux and Windows with Python 3.9 to 3.14, and an install check.
 
 ## Usage
 
 Instead of using `git`, use:
 
 ```bash
-python main.py <command>
+pygit <command>
 ```
 
 ### Initialize a repository
 
 ```bash
-python main.py init
+pygit init
 ```
 
 ### Add files
 
 ```bash
-python main.py add file.txt
+pygit add file.txt
 ```
 
 ### Add multiple files
 
 ```bash
-python main.py add file1.txt file2.txt
+pygit add file1.txt file2.txt
 ```
 
 ### Add an entire directory
 
 ```bash
-python main.py add src
+pygit add src
 ```
 
 ### Create a commit
 
 ```bash
-python main.py commit -m "Initial commit"
+pygit commit -m "Initial commit"
 ```
 
 Specify a custom author:
 
 ```bash
-python main.py commit -m "Added feature" --author "Your Name <you@example.com>"
+pygit commit -m "Added feature" --author "Your Name <you@example.com>"
 ```
 
 ### Check repository status
 
 ```bash
-python main.py status
+pygit status
 ```
 
 ### View commit history
 
 ```bash
-python main.py log
+pygit log
 ```
 
 Show only the latest 5 commits:
 
 ```bash
-python main.py log -n 5
+pygit log -n 5
 ```
 
 ### List branches
 
 ```bash
-python main.py branch
+pygit branch
 ```
 
 ### Create a branch
 
 ```bash
-python main.py branch feature
+pygit branch feature
 ```
 
 ### Switch to an existing branch
 
 ```bash
-python main.py checkout feature
+pygit checkout feature
 ```
 
 ### Create and switch to a new branch
 
 ```bash
-python main.py checkout feature -b
+pygit checkout feature -b
 ```
 
 ### Delete a branch
 
 ```bash
-python main.py branch feature -d
+pygit branch feature -d
 ```
 
 ---
@@ -139,4 +159,4 @@ Failed commands print `Error: ...` to stderr and exit with status 1. Commands wo
 
 ## License
 
-This project is available under the MIT License.
+This project is available under the MIT License; see [LICENSE](LICENSE).
