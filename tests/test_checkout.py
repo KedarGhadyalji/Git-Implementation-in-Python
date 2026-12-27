@@ -1,4 +1,5 @@
 """Checkout safety (audit B): carry what is safe, refuse the rest, roll back."""
+import os
 from pathlib import Path
 
 import pytest
@@ -64,7 +65,16 @@ def test_a_write_that_fails_midway_is_rolled_back(two, monkeypatch, failing):
             raise OSError("disk full")
         return real(path, data)
 
+    replace = os.replace
+
+    def fail_replace(source, target):
+        if Path(target).name == failing and not failed:
+            failed.append(target)
+            raise OSError("disk full")
+        return replace(source, target)
+
     monkeypatch.setattr(Path, "write_bytes", write_bytes)
+    monkeypatch.setattr(os, "replace", fail_replace)
     with pytest.raises(OSError):
         two.checkout("dev", False)
     assert failed

@@ -35,7 +35,7 @@ def test_commit_requires_message(tmp_path):
 
 def test_commands_outside_a_repository_say_so(tmp_path):
     for cmd in (["status"], ["log"], ["add", "x"], ["commit", "-m", "m"]):
-        assert "Not a git repository" in run(tmp_path, *cmd).stdout
+        assert "Not a git repository" in run(tmp_path, *cmd).stderr
 
 
 def test_init_creates_repository(tmp_path):

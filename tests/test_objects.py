@@ -62,6 +62,7 @@ def test_commit_serialization_layout():
         "committer C <c@x> 1700000000 +0000",
         "",
         "msg",
+        "",  # the message ends with a newline, as in Git
     ]
 
 

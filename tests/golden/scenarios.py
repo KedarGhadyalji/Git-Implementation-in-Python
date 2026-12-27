@@ -51,6 +51,9 @@ Rename (Stage 5): every recorded occurrence of the old project name became
 
 Stage 6 (audit B, E, F): the data folder is ``.pygit``; checkout refuses to
 lose work and never half-switches; an unreadable tree is an error.
+
+Stage 7 (audit G, H): failures go to stderr with exit status 1, damaged objects
+are reported as such, and both default authors are now the same.
 """
 from __future__ import annotations
 

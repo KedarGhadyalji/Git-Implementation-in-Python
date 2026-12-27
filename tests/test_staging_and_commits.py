@@ -156,7 +156,7 @@ def test_adding_a_directory_also_stages_deletions_inside_it(repo):
     repo.commit("c1")
     (repo.path / "src" / "a.py").unlink()
     result = repo.add_path("src")
-    assert (result.kind, result.count, result.removed) == ("directory", 1, 1)
+    assert (result.kind, result.count, result.removed) == ("directory", 0, 1)  # b.py is unchanged
     assert commit_paths(repo, repo.commit("c2")) == {"src/b.py", "top.txt"}
 
 

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from .errors import CheckoutConflictError, UnsafePathError
+from .fileio import write_atomic
 from .objects import Blob
 
 METADATA_DIR = ".pygit"
@@ -201,7 +202,7 @@ def apply_switch(
                     if not path.is_symlink():
                         os.symlink(data, path)
                 else:
-                    path.write_bytes(data)
+                    write_atomic(path, data)
                     os.chmod(path, mode)
             except OSError:
                 continue  # keep restoring the rest

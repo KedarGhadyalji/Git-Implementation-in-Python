@@ -120,7 +120,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    first\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    first\n\n"
   },
   {
    "cmd": "branch",
@@ -168,7 +168,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Ada <ada@example.com>\nDate: <DATE>\n\n    second\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    first\n\n"
+   "stdout": "commit <HASH>\nAuthor: Ada <ada@example.com>\nDate: <DATE>\n\n    second\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    first\n\n"
   },
   {
    "cmd": "log -n 1",
@@ -228,9 +228,9 @@
   },
   {
    "cmd": "branch early",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "No commits yet, cannot create a new branch\n"
+   "exit": 1,
+   "stderr": "Error: No commits yet, cannot create a new branch\n",
+   "stdout": ""
   },
   {
    "cmd": "branch",
@@ -253,20 +253,20 @@
   {
    "cmd": "branch -d nope",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Branch 'nope' not found\n"
+   "stderr": "Error: Branch 'nope' not found\n",
+   "stdout": ""
   },
   {
    "cmd": "branch -d",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "* master\n"
+   "exit": 1,
+   "stderr": "Error: Name the branch to delete\n",
+   "stdout": ""
   },
   {
    "cmd": "branch ",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "* master\n"
+   "exit": 1,
+   "stderr": "Error: '' is not a valid branch name (it is empty)\n",
+   "stdout": ""
   },
   {
    "cmd": "branch feature/x",
@@ -295,8 +295,8 @@
   {
    "cmd": "branch old",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: A branch named 'old' already exists\n"
+   "stderr": "Error: A branch named 'old' already exists\n",
+   "stdout": ""
   },
   {
    "cmd": "branch",
@@ -313,14 +313,14 @@
   {
    "cmd": "branch -d master",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Cannot delete the branch 'master' because you are currently on it\n"
+   "stderr": "Error: Cannot delete the branch 'master' because you are currently on it\n",
+   "stdout": ""
   },
   {
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   },
   {
    "cmd": "status",
@@ -344,13 +344,13 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    orphan\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    orphan\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   },
   {
    "cmd": "branch bad name",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: 'bad name' is not a valid branch name (it contains ' ')\n"
+   "stderr": "Error: 'bad name' is not a valid branch name (it contains ' ')\n",
+   "stdout": ""
   },
   {
    "cmd": "branch",
@@ -361,8 +361,8 @@
   {
    "cmd": "branch ../../HEAD",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: '../../HEAD' is not a valid branch name (it contains '..')\n"
+   "stderr": "Error: '../../HEAD' is not a valid branch name (it contains '..')\n",
+   "stdout": ""
   },
   {
    "cmd": "cat .pygit/HEAD",
@@ -380,7 +380,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    orphan\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    orphan\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   }
  ],
  "branch_management": [
@@ -423,14 +423,14 @@
   {
    "cmd": "branch feature",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Cannot create branch 'feature': there are branches below 'feature/'\n"
+   "stderr": "Error: Cannot create branch 'feature': there are branches below 'feature/'\n",
+   "stdout": ""
   },
   {
    "cmd": "branch feature/login/deep",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Cannot create branch 'feature/login/deep': the branch 'feature/login' already exists\n"
+   "stderr": "Error: Cannot create branch 'feature/login/deep': the branch 'feature/login' already exists\n",
+   "stdout": ""
   },
   {
    "cmd": "branch a",
@@ -441,8 +441,8 @@
   {
    "cmd": "branch a/b",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Cannot create branch 'a/b': the branch 'a' already exists\n"
+   "stderr": "Error: Cannot create branch 'a/b': the branch 'a' already exists\n",
+   "stdout": ""
   },
   {
    "cmd": "branch -d feature/login",
@@ -483,44 +483,44 @@
   {
    "cmd": "branch -d nope",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Branch 'nope' not found\n"
+   "stderr": "Error: Branch 'nope' not found\n",
+   "stdout": ""
   },
   {
    "cmd": "branch bad name",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: 'bad name' is not a valid branch name (it contains ' ')\n"
+   "stderr": "Error: 'bad name' is not a valid branch name (it contains ' ')\n",
+   "stdout": ""
   },
   {
    "cmd": "branch nul",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: 'nul' is not a valid branch name ('nul' is a reserved device name on Windows)\n"
+   "stderr": "Error: 'nul' is not a valid branch name ('nul' is a reserved device name on Windows)\n",
+   "stdout": ""
   },
   {
    "cmd": "branch HEAD",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: 'HEAD' is not a valid branch name (that name is reserved)\n"
+   "stderr": "Error: 'HEAD' is not a valid branch name (that name is reserved)\n",
+   "stdout": ""
   },
   {
    "cmd": "branch a<b",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: 'a<b' is not a valid branch name (it contains '<')\n"
+   "stderr": "Error: 'a<b' is not a valid branch name (it contains '<')\n",
+   "stdout": ""
   },
   {
    "cmd": "branch x.lock",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: 'x.lock' is not a valid branch name (a part of it ends with '.lock')\n"
+   "stderr": "Error: 'x.lock' is not a valid branch name (a part of it ends with '.lock')\n",
+   "stdout": ""
   },
   {
    "cmd": "branch ../../index",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: '../../index' is not a valid branch name (it contains '..')\n"
+   "stderr": "Error: '../../index' is not a valid branch name (it contains '..')\n",
+   "stdout": ""
   },
   {
    "cmd": "checkout team/work -b",
@@ -548,9 +548,9 @@
   },
   {
    "cmd": "checkout team",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "Branch 'team' not found.\nUse 'python3 main.py checkout -b {branch}' to create and switch to a new branch.\n"
+   "exit": 1,
+   "stderr": "Error: Branch 'team' not found.\nUse 'python main.py checkout -b team' to create and switch to a new branch.\n",
+   "stdout": ""
   },
   {
    "cmd": "checkout master",
@@ -573,8 +573,8 @@
   {
    "cmd": "checkout ../../HEAD",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: '../../HEAD' is not a valid branch name (it contains '..')\n"
+   "stderr": "Error: '../../HEAD' is not a valid branch name (it contains '..')\n",
+   "stdout": ""
   },
   {
    "cmd": "cat .pygit/HEAD",
@@ -585,20 +585,20 @@
   {
    "cmd": "checkout bad name -b",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: 'bad name' is not a valid branch name (it contains ' ')\n"
+   "stderr": "Error: 'bad name' is not a valid branch name (it contains ' ')\n",
+   "stdout": ""
   },
   {
    "cmd": "checkout a -b",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: A branch named 'a' already exists\n"
+   "stderr": "Error: A branch named 'a' already exists\n",
+   "stdout": ""
   },
   {
    "cmd": "checkout a/c -b",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Cannot create branch 'a/c': the branch 'a' already exists\n"
+   "stderr": "Error: Cannot create branch 'a/c': the branch 'a' already exists\n",
+   "stdout": ""
   },
   {
    "cmd": "status",
@@ -616,15 +616,15 @@
   },
   {
    "cmd": "checkout early -b",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "No commits yet, cannot create a branch\n"
+   "exit": 1,
+   "stderr": "Error: No commits yet, cannot create a branch\n",
+   "stdout": ""
   },
   {
    "cmd": "checkout nope",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "Branch 'nope' not found.\nUse 'python3 main.py checkout -b {branch}' to create and switch to a new branch.\n"
+   "exit": 1,
+   "stderr": "Error: Branch 'nope' not found.\nUse 'python main.py checkout -b nope' to create and switch to a new branch.\n",
+   "stdout": ""
   },
   {
    "cmd": "add f",
@@ -640,9 +640,9 @@
   },
   {
    "cmd": "checkout nope",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "Branch 'nope' not found.\nUse 'python3 main.py checkout -b {branch}' to create and switch to a new branch.\n"
+   "exit": 1,
+   "stderr": "Error: Branch 'nope' not found.\nUse 'python main.py checkout -b nope' to create and switch to a new branch.\n",
+   "stdout": ""
   },
   {
    "cmd": "checkout dup -b",
@@ -659,8 +659,8 @@
   {
    "cmd": "checkout dup -b",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: A branch named 'dup' already exists\n"
+   "stderr": "Error: A branch named 'dup' already exists\n",
+   "stdout": ""
   },
   {
    "cmd": "checkout master",
@@ -707,8 +707,8 @@
   {
    "cmd": "checkout topic",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Checkout would lose uncommitted or untracked work in:\n  g\nCommit or move these first. Nothing was changed.\n"
+   "stderr": "Error: Checkout would lose uncommitted or untracked work in:\n  g\nCommit or move these first. Nothing was changed.\n",
+   "stdout": ""
   },
   {
    "cmd": "cat g",
@@ -751,14 +751,14 @@
   {
    "cmd": "status",
    "exit": 1,
-   "stderr": "",
-   "stdout": "On branch master\nError: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+   "stderr": "Error: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n",
+   "stdout": ""
   },
   {
    "cmd": "add b",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+   "stderr": "Error: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n",
+   "stdout": ""
   },
   {
    "cmd": "cat .pygit/index",
@@ -769,14 +769,14 @@
   {
    "cmd": "commit -m x",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+   "stderr": "Error: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n",
+   "stdout": ""
   },
   {
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   }
  ],
  "incremental_commits": [
@@ -814,7 +814,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    second\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    first\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    second\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    first\n\n"
   },
   {
    "cmd": "status",
@@ -912,25 +912,25 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   },
   {
    "cmd": "status",
    "exit": 1,
-   "stderr": "",
-   "stdout": "On branch master\nError: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+   "stderr": "Error: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n",
+   "stdout": ""
   },
   {
    "cmd": "add c",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+   "stderr": "Error: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n",
+   "stdout": ""
   },
   {
    "cmd": "commit -m must not run",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+   "stderr": "Error: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n",
+   "stdout": ""
   },
   {
    "cmd": "cat .pygit/index",
@@ -946,7 +946,7 @@
   },
   {
    "cmd": "commit -m nothing",
-   "exit": 0,
+   "exit": 1,
    "stderr": "",
    "stdout": "nothing to commit, working tree clean\n"
   }
@@ -997,8 +997,8 @@
   {
    "cmd": "checkout dev",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Object <HASH> not found\n"
+   "stderr": "Error: Object <HASH> not found\n",
+   "stdout": ""
   },
   {
    "cmd": "cat .pygit/HEAD",
@@ -1034,7 +1034,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   }
  ],
  "missing_tree_objects": [
@@ -1059,44 +1059,44 @@
   {
    "cmd": "status",
    "exit": 1,
-   "stderr": "",
-   "stdout": "On branch master\nError: Object <HASH> not found\n"
+   "stderr": "Error: Object <HASH> not found\n",
+   "stdout": ""
   },
   {
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   },
   {
    "cmd": "checkout other -b",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Object <HASH> not found\n"
+   "stderr": "Error: Object <HASH> not found\n",
+   "stdout": ""
   },
   {
    "cmd": "checkout master",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Object <HASH> not found\n"
+   "stderr": "Error: Object <HASH> not found\n",
+   "stdout": ""
   },
   {
    "cmd": "status",
    "exit": 1,
-   "stderr": "",
-   "stdout": "On branch master\nError: Object <HASH> not found\n"
+   "stderr": "Error: Object <HASH> not found\n",
+   "stdout": ""
   },
   {
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   },
   {
    "cmd": "checkout other",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Object <HASH> not found\n"
+   "stderr": "Error: Object <HASH> not found\n",
+   "stdout": ""
   }
  ],
  "nested_directories": [
@@ -1134,7 +1134,7 @@
    "cmd": "add src",
    "exit": 0,
    "stderr": "",
-   "stdout": "Added 2 files from directory src\n"
+   "stdout": "Added 1 files from directory src\n"
   },
   {
    "cmd": "status",
@@ -1158,7 +1158,7 @@
    "cmd": "add src",
    "exit": 0,
    "stderr": "",
-   "stdout": "Added 3 files from directory src\n"
+   "stdout": "Added 1 files from directory src\n"
   },
   {
    "cmd": "commit -m on other",
@@ -1194,13 +1194,13 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    on other\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    v2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    nested\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    on other\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    v2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    nested\n\n"
   },
   {
    "cmd": "add .",
    "exit": 0,
    "stderr": "",
-   "stdout": "Added 4 files from directory .\n"
+   "stdout": "Directory . already up to date\n"
   },
   {
    "cmd": "status",
@@ -1218,19 +1218,19 @@
    "cmd": "add src",
    "exit": 0,
    "stderr": "",
-   "stdout": "Added 3 files from directory src\n"
+   "stdout": "Directory src already up to date\n"
   },
   {
    "cmd": "add missing.txt",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Path missing.txt not found\n"
+   "stderr": "Error: Path missing.txt not found\n",
+   "stdout": ""
   },
   {
    "cmd": "add top.txt missing.txt src",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Added top.txt\nError: Path missing.txt not found\n"
+   "stderr": "Error: Path missing.txt not found\n",
+   "stdout": "Added top.txt\n"
   }
  ],
  "nothing_to_commit": [
@@ -1242,7 +1242,7 @@
   },
   {
    "cmd": "commit -m empty",
-   "exit": 0,
+   "exit": 1,
    "stderr": "",
    "stdout": "nothing to commit, working tree clean\n"
   },
@@ -1266,7 +1266,7 @@
   },
   {
    "cmd": "commit -m again",
-   "exit": 0,
+   "exit": 1,
    "stderr": "",
    "stdout": "nothing to commit, working tree clean\n"
   },
@@ -1278,59 +1278,59 @@
   },
   {
    "cmd": "commit -m ",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "nothing to commit, working tree clean\n"
+   "exit": 1,
+   "stderr": "Error: Commit message must not be empty\n",
+   "stdout": ""
   },
   {
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    first\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    first\n\n"
   }
  ],
  "outside_a_repository": [
   {
    "cmd": "status",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "Not a git repository\n"
+   "exit": 1,
+   "stderr": "Error: Not a git repository\n",
+   "stdout": ""
   },
   {
    "cmd": "log",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "Not a git repository\n"
+   "exit": 1,
+   "stderr": "Error: Not a git repository\n",
+   "stdout": ""
   },
   {
    "cmd": "add x",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "Not a git repository\n"
+   "exit": 1,
+   "stderr": "Error: Not a git repository\n",
+   "stdout": ""
   },
   {
    "cmd": "commit -m m",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "Not a git repository\n"
+   "exit": 1,
+   "stderr": "Error: Not a git repository\n",
+   "stdout": ""
   },
   {
    "cmd": "checkout x",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "Not a git repository\n"
+   "exit": 1,
+   "stderr": "Error: Not a git repository\n",
+   "stdout": ""
   },
   {
    "cmd": "branch",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "Not a git repository\n"
+   "exit": 1,
+   "stderr": "Error: Not a git repository\n",
+   "stdout": ""
   },
   {
    "cmd": "branch x",
-   "exit": 0,
-   "stderr": "",
-   "stdout": "Not a git repository\n"
+   "exit": 1,
+   "stderr": "Error: Not a git repository\n",
+   "stdout": ""
   },
   {
    "cmd": "init",
@@ -1434,7 +1434,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    four\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    three\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    two\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    one\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    four\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    three\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    two\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    one\n\n"
   },
   {
    "cmd": "checkout old",
@@ -1550,13 +1550,13 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    drop a\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    one\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    drop a\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    one\n\n"
   },
   {
    "cmd": "add src",
    "exit": 0,
    "stderr": "",
-   "stdout": "Added 1 files from directory src\nRemoved 1 files from directory src\n"
+   "stdout": "Removed 1 files from directory src\n"
   },
   {
    "cmd": "status",
@@ -1597,14 +1597,14 @@
   {
    "cmd": "add src",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Path src not found\n"
+   "stderr": "Error: Path src not found\n",
+   "stdout": ""
   },
   {
    "cmd": "add never.txt",
    "exit": 1,
-   "stderr": "",
-   "stdout": "Error: Path never.txt not found\n"
+   "stderr": "Error: Path never.txt not found\n",
+   "stdout": ""
   },
   {
    "cmd": "status",
@@ -1652,7 +1652,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    empty\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    sync\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    drop src\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    drop x\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    drop a\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    one\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    empty\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    sync\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    drop src\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    drop x\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    drop a\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    one\n\n"
   },
   {
    "cmd": "add emptied",

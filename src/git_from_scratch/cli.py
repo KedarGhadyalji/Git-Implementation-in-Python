@@ -2,16 +2,14 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
+from pathlib import Path
 from typing import Optional, Sequence
 
-from .repository import CheckoutOutcome, Repository, StatusReport
-
-# NOTE: differs from repository.DEFAULT_AUTHOR ("User" vs "user"); preserved
-# from the original implementation. To be unified in a later stage.
-CLI_DEFAULT_AUTHOR = "Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>"
-
+from .errors import GitError
+from .repository import DEFAULT_AUTHOR, CheckoutOutcome, Repository, StatusReport
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Git-Implementation-in-Python - A simple git clone!")
@@ -101,73 +99,81 @@ def _print_status(report: StatusReport) -> None:
         print("\nnothing to commit, working tree clean")
 
 
-def _print_checkout(outcome: CheckoutOutcome, branch: str) -> None:
+def _fail(message: str) -> int:
+    print(f"Error: {message}", file=sys.stderr)
+    return 1
+
+
+def _print_checkout(outcome: CheckoutOutcome, branch: str) -> int:
     if outcome is CheckoutOutcome.NO_COMMITS:
-        print("No commits yet, cannot create a branch")
-    elif outcome is CheckoutOutcome.NOT_FOUND:
-        print(f"Branch '{branch}' not found.")
-        # Known issue (audit H): the placeholder below is never interpolated.
-        print("Use 'python3 main.py checkout -b {branch}' to create and switch to a new branch.")
-    else:
-        if outcome is CheckoutOutcome.CREATED_AND_SWITCHED:
-            print(f"Created new branch {branch}")
-        print(f"Switched to branch {branch}")
+        return _fail("No commits yet, cannot create a branch")
+    if outcome is CheckoutOutcome.NOT_FOUND:
+        return _fail(
+            f"Branch '{branch}' not found.\n"
+            f"Use 'python main.py checkout -b {branch}' to create and switch to a new branch."
+        )
+    if outcome is CheckoutOutcome.CREATED_AND_SWITCHED:
+        print(f"Created new branch {branch}")
+    print(f"Switched to branch {branch}")
+    return 0
 
 
 # --------------------------------------------------------------- commands ---
-def _run(args: argparse.Namespace, repo: Repository) -> None:
+def _run(args: argparse.Namespace) -> int:
     if args.command == "init":
+        repo = Repository()
         if not repo.init():
             print("Repository already exists")
-            return
-        print(f"Initialized empty Git repository in {repo.git_dir}")
-        return
+        else:
+            print(f"Initialized empty Git repository in {repo.git_dir}")
+        return 0
 
-    if not repo.exists:
-        print("Not a git repository")
-        return
+    repo = Repository.discover()
+    cwd = Path.cwd().resolve()
 
     if args.command == "add":
         for path in args.paths:
-            result = repo.add_path(path)
+            # typed paths are relative to where the command is run
+            target = path if cwd == repo.path else os.path.join(str(cwd), path)
+            result = repo.add_path(target)
             if result.kind == "file":
-                print(f"Added {result.path}")
+                print(f"Added {path}")
             elif result.kind == "removed":
                 if result.removed == 1:
-                    print(f"Removed {result.path}")
+                    print(f"Removed {path}")
                 else:
-                    print(f"Removed {result.removed} files from {result.path}")
+                    print(f"Removed {result.removed} files from {path}")
             else:
                 if result.count > 0:
-                    print(f"Added {result.count} files from directory {result.path}")
+                    print(f"Added {result.count} files from directory {path}")
                 if result.removed > 0:
-                    print(f"Removed {result.removed} files from directory {result.path}")
+                    print(f"Removed {result.removed} files from directory {path}")
                 if result.count == 0 and result.removed == 0:
-                    print(f"Directory {result.path} already up to date")
+                    print(f"Directory {path} already up to date")
 
     elif args.command == "commit":
-        author = args.author or CLI_DEFAULT_AUTHOR
+        author = DEFAULT_AUTHOR if args.author is None else args.author
         commit_hash = repo.commit(args.message, author)
         if commit_hash is None:
             print("nothing to commit, working tree clean")
+            return 1
         else:
             print(f"Created commit {commit_hash} on branch {repo.get_current_branch()}")
 
     elif args.command == "checkout":
         outcome = repo.checkout(args.branch, args.create_branch)
-        _print_checkout(outcome, args.branch)
+        return _print_checkout(outcome, args.branch)
 
     elif args.command == "branch":
-        # Truthiness (not `is None`) on purpose: `branch ""` and `branch -d`
-        # with no name fall through to listing, as in the original.
-        if args.delete and args.name:
+        if args.delete:
+            if args.name is None:
+                return _fail("Name the branch to delete")
             repo.delete_branch(args.name)
             print(f"Deleted branch {args.name}")
-        elif args.name:
-            if repo.create_branch(args.name):
-                print(f"Created branch {args.name}")
-            else:
-                print("No commits yet, cannot create a new branch")
+        elif args.name is not None:
+            if not repo.create_branch(args.name):
+                return _fail("No commits yet, cannot create a new branch")
+            print(f"Created branch {args.name}")
         else:
             current_branch = repo.get_current_branch()
             for branch in repo.list_branches():
@@ -185,10 +191,11 @@ def _run(args: argparse.Namespace, repo: Repository) -> None:
             print(f"\n    {commit.message}\n")
 
     elif args.command == "status":
-        # Header first: library warnings (read_tree) print while the report is
-        # computed, and the original emitted this line before them.
-        print(f"On branch {repo.get_current_branch()}")
-        _print_status(repo.status())
+        report = repo.status()
+        print(f"On branch {report.branch}")
+        _print_status(report)
+
+    return 0
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -200,13 +207,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         parser.print_help()
         return 0
 
-    repo = Repository()
+    # never crash on a file name the console cannot display
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     try:
-        _run(args, repo)
-    except Exception as e:
-        print(f"Error: {e}")
+        code = _run(args)
+        sys.stdout.flush()
+        return code
+    except BrokenPipeError:  # e.g. `log | head`
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
         return 1
-    return 0
+    except KeyboardInterrupt:
+        return 130
+    except (GitError, OSError, ValueError) as e:
+        return _fail(str(e))
 
 
 if __name__ == "__main__":

@@ -1,11 +1,8 @@
-"""Regression tests for bugs confirmed in the Stage 0 audit.
+"""Regression tests for the bugs confirmed in the Stage 0 audit.
 
-Each test asserts the CORRECT behaviour and is currently expected to fail
-(strict xfail). (B, E and F were fixed in Stage 6 and are now plain tests.) They are the acceptance criteria for the later stages: a fix
-makes its test pass, strict mode flags it, and the marker is then deleted.
-
-Letters refer to the audit report (section 4). Bugs that have been fixed move
-out of this file into regular regression tests (A and D in Stage 3, C in Stage 5).
+Letters refer to the audit report (section 4). All of them are now fixed (A and
+D in Stage 3, C in Stage 5, B, E and F in Stage 6, G and H in Stage 7), so these
+are plain tests.
 """
 from __future__ import annotations
 
@@ -19,7 +16,7 @@ from pathlib import Path
 import pytest
 
 import git_from_scratch
-from tests.helpers import commit_paths, head_commit, known_bug, read, snapshot_git_dir, write
+from tests.helpers import commit_paths, head_commit, read, snapshot_git_dir, write
 
 MAIN = Path(__file__).resolve().parent.parent / "main.py"
 
@@ -154,7 +151,6 @@ def test_checkout_refuses_tree_entries_that_escape_the_repo(nested_repo):
 # ======================================================================
 # G. Integrity and durability
 # ======================================================================
-@known_bug("G", 7, "load_object never verifies the object's hash")
 def test_load_object_detects_tampering(repo):
     import zlib
 
@@ -164,7 +160,6 @@ def test_load_object_detects_tampering(repo):
         repo.load_object(h)
 
 
-@known_bug("G", 7, "a truncated object file is never repaired by re-adding")
 def test_truncated_object_is_repaired_on_readd(repo):
     write(repo, "a.txt", "hello\n")
     repo.add_path("a.txt")
@@ -178,20 +173,17 @@ def test_truncated_object_is_repaired_on_readd(repo):
 # ======================================================================
 # H. Smaller confirmed issues
 # ======================================================================
-@known_bug("H", 7, "Tree.from_content() leaves .content empty, so hash() is wrong")
 def test_parsed_tree_rehashes_to_same_value():
     t = git_from_scratch.Tree([("100644", "a.txt", "a" * 40)])
     assert git_from_scratch.Tree.from_content(t.content).hash() == t.hash()
 
 
-@known_bug("H", 7, "--author may contain newlines and inject commit headers")
 def test_author_with_newline_cannot_inject_headers(repo):
     write(repo, "a.txt", "A")
     repo.add_path("a.txt")
-    h = attempt(repo.commit, "m", "x <x@y>\ncommitter evil <e@e> 1")
-    if h:
-        lines = repo.load_object(h).content.decode().split("\n")
-        assert sum(1 for line in lines if line.startswith("committer ")) == 1
+    with pytest.raises(git_from_scratch.errors.InvalidCommitError):
+        repo.commit("m", "x <x@y>\ncommitter evil <e@e> 1")
+    assert repo.head_commit() is None
 
 
 def _cli(cwd, *args):
@@ -200,12 +192,10 @@ def _cli(cwd, *args):
                           capture_output=True, text=True, timeout=30)
 
 
-@known_bug("H", 7, "failures such as 'not a repository' exit with status 0")
 def test_cli_not_a_repository_exits_nonzero(tmp_path):
     assert _cli(tmp_path, "status").returncode != 0
 
 
-@known_bug("H", 7, "'checkout <missing>' exits 0 and prints a literal '{branch}'")
 def test_cli_checkout_missing_branch_exits_nonzero_with_clean_message(tmp_path):
     _cli(tmp_path, "init")
     (tmp_path / "f").write_text("1")
@@ -216,7 +206,6 @@ def test_cli_checkout_missing_branch_exits_nonzero_with_clean_message(tmp_path):
     assert "{branch}" not in r.stdout + r.stderr
 
 
-@known_bug("H", 7, "commands only work from the repository root")
 def test_cli_works_from_subdirectory(tmp_path):
     _cli(tmp_path, "init")
     sub = tmp_path / "sub"

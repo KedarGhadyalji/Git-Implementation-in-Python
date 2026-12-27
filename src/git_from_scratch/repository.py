@@ -6,6 +6,7 @@ Methods return data (or raise); they never print. Formatting is the job of
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path, PurePath
@@ -16,6 +17,9 @@ from .errors import (
     BranchExistsError,
     BranchNotFoundError,
     CurrentBranchError,
+    CorruptRepositoryError,
+    InvalidCommitError,
+    NotARepositoryError,
 )
 from .index import Index, read_tree, write_tree
 from .objects import Blob, Commit, GitObject, Tree
@@ -110,6 +114,15 @@ class Repository:
         self.store = ObjectStore(self.objects_dir)
         self.index = Index(self.index_file)
 
+    @classmethod
+    def discover(cls, start: str | Path = ".") -> Repository:
+        """The repository containing *start*, looking upwards like Git does."""
+        here = Path(start).resolve()
+        for folder in (here, *here.parents):
+            if (folder / METADATA_DIR).is_dir():
+                return cls(folder)
+        raise NotARepositoryError("Not a git repository")
+
     @property
     def exists(self) -> bool:
         return self.git_dir.exists()
@@ -194,10 +207,11 @@ class Repository:
         for file_path in working_files(self.path, full_path):
             blob_hash = self.store_object(Blob(file_path.read_bytes()))
             rel_path = index_key(file_path, self.path)
-            drop_clashes(index, rel_path)
-            index[rel_path] = blob_hash
             seen.add(rel_path)
-            added_count += 1
+            if index.get(rel_path) != blob_hash:  # count only real changes
+                drop_clashes(index, rel_path)
+                index[rel_path] = blob_hash
+                added_count += 1
 
         # stage deletions: tracked files below this directory that are gone
         prefix = key + "/" if key else ""
@@ -257,7 +271,12 @@ class Repository:
         branch_file = self.heads_dir / current_branch
 
         if branch_file.is_file():
-            return branch_file.read_text(encoding="utf-8").strip()
+            value = branch_file.read_text(encoding="utf-8").strip()
+            if not re.fullmatch(r"[0-9a-f]{40}", value):
+                raise CorruptRepositoryError(
+                    f"Branch {current_branch!r} does not contain a commit hash"
+                )
+            return value
 
         return None
 
@@ -278,6 +297,12 @@ class Repository:
     def commit(self, message: str, author: str = DEFAULT_AUTHOR) -> Optional[str]:
         """Commit the index. Returns the new commit hash, or None if there is
         nothing to commit."""
+        # a newline in the author would inject extra header lines
+        if not re.fullmatch(r"[^<>\n\r\0]+ <[^<>\n\r\0]*>", author):
+            raise InvalidCommitError("Author must look like: Name <email>")
+        if not message.strip() or "\0" in message:
+            raise InvalidCommitError("Commit message must not be empty")
+
         current_branch = self.get_current_branch()
         parent_commit = self.get_branch_commit(current_branch)
         parent_hashes = [parent_commit] if parent_commit else []
@@ -461,12 +486,7 @@ class Repository:
         for item in self.get_all_files():
             rel_path = index_key(item, self.path)
 
-            try:
-                content = item.read_bytes()
-                blob = Blob(content)
-                on_disk[rel_path] = blob.hash()
-            except Exception:
-                continue
+            on_disk[rel_path] = Blob(item.read_bytes()).hash()
 
         # what files are staged for commit
         for file_path in set(index.keys()) | set(last_index_files.keys()):

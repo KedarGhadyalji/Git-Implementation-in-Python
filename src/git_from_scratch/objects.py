@@ -59,9 +59,12 @@ class Tree(GitObject):
     def _serialize_entries(self) -> bytes:
         # <mode> <name>\0<20-byte hash> repeated for every entry
         content = b""
-        # KNOWN ISSUE (audit H): sorts by (mode, name), so directories sort
-        # after files; real Git sorts by name. Tree hashes differ from Git's.
-        for mode, name, obj_hash in sorted(self.entries):
+        # Git's order: by name, comparing a folder as if it ended with "/"
+        def order(entry: Tuple[str, str, str]) -> bytes:
+            mode, name, _ = entry
+            return (name + "/" if mode.startswith("400") else name).encode()
+
+        for mode, name, obj_hash in sorted(self.entries, key=order):
             content += f"{mode} {name}\0".encode()
             content += bytes.fromhex(obj_hash)
 
@@ -84,12 +87,11 @@ class Tree(GitObject):
             mode_name = content[i:null_idx].decode()
             mode, name = mode_name.split(" ", 1)
             obj_hash = content[null_idx + 1 : null_idx + 21].hex()
-            # KNOWN ISSUE (audit H): entries are appended directly, so
-            # tree.content stays empty and tree.hash() is wrong for parsed trees.
             tree.entries.append((mode, name, obj_hash))
 
             i = null_idx + 21
 
+        tree.content = content  # keep the exact bytes, so hash() matches
         return tree
 
 
@@ -120,14 +122,12 @@ class Commit(GitObject):
         for parent in self.parent_hashes:
             lines.append(f"parent {parent}")
 
-        # KNOWN ISSUE (audit H): author/committer/message are not validated,
-        # so an embedded newline can inject extra header lines.
         lines.append(f"author {self.author} {self.timestamp} +0000")
         lines.append(f"committer {self.committer} {self.timestamp} +0000")
         lines.append("")
         lines.append(self.message)
 
-        return "\n".join(lines).encode()
+        return ("\n".join(lines) + "\n").encode()  # Git ends with a newline
 
     @classmethod
     def from_content(cls, content: bytes) -> Commit:
@@ -155,5 +155,7 @@ class Commit(GitObject):
                 break
 
         message = "\n".join(lines[message_start:])
+        if message.endswith("\n"):
+            message = message[:-1]
         commit = cls(tree_hash, parent_hashes, author, committer, message, timestamp)
         return commit
