@@ -19,13 +19,13 @@ Origin: a single `main.py` called "Spawn", since split into a package. The `KNOW
 
 ## 2. Repository Structure
 
-| Path                    | Owns                                                                        | Keep out                                  |
-| ----------------------- | --------------------------------------------------------------------------- | ----------------------------------------- |
-| `src/git_from_scratch/` | All product code                                                            | Test helpers, third-party Git code        |
-| `tests/`                | pytest suite; `tests/golden/` holds recorded CLI transcripts                | Anything that touches the checkout itself |
-| `.github/workflows/`    | CI                                                                          | Publishing (there is none)                |
-| `main.py`               | Shim that adds `src/` to the path and runs the CLI                          | Logic                                     |
-| root                    | `pyproject.toml` (build, pytest, ruff), README, this file, RESULTS, LICENSE |                                           |
+| Path | Owns | Keep out |
+|---|---|---|
+| `src/git_from_scratch/` | All product code | Test helpers, third-party Git code |
+| `tests/` | pytest suite; `tests/golden/` holds recorded CLI transcripts | Anything that touches the checkout itself |
+| `.github/workflows/` | CI | Publishing (there is none) |
+| `main.py` | Shim that adds `src/` to the path and runs the CLI | Logic |
+| root | `pyproject.toml` (build, pytest, ruff), README, this file, RESULTS, LICENSE | |
 
 ## 3. Architecture Overview
 
@@ -130,13 +130,13 @@ erDiagram
 
 ## 9. Data Lifecycle
 
-| Entity       | Created                                 | Changed                             | Removed                      |
-| ------------ | --------------------------------------- | ----------------------------------- | ---------------------------- |
-| Object       | `add`, `commit` via `ObjectStore.store` | never (a damaged copy is rewritten) | never, even when unreachable |
-| Index        | `init`                                  | `add`, `checkout`                   | never; kept after commit     |
-| Branch       | first commit, `branch`, `checkout -b`   | `commit`                            | `branch -d`                  |
-| HEAD         | `init`                                  | `checkout`                          | never                        |
-| Working file | the user                                | `checkout`                          | `checkout`                   |
+| Entity | Created | Changed | Removed |
+|---|---|---|---|
+| Object | `add`, `commit` via `ObjectStore.store` | never (a damaged copy is rewritten) | never, even when unreachable |
+| Index | `init` | `add`, `checkout` | never; kept after commit |
+| Branch | first commit, `branch`, `checkout -b` | `commit` | `branch -d` |
+| HEAD | `init` | `checkout` | never |
+| Working file | the user | `checkout` | `checkout` |
 
 **The central invariant:** the index is the complete snapshot of the next commit, not a list of changes. Commit builds its tree from the index alone. Clearing or partially rebuilding the index would silently drop files from history (the original bug A).
 
@@ -144,15 +144,15 @@ erDiagram
 
 No HTTP API. The two public surfaces are the CLI and the Python package.
 
-| Command                                     | Behaviour                                                                                                                                          | Exit 1 when                                                                    |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `init`                                      | Creates `.pygit` here; "already exists" is exit 0                                                                                                  | the folder cannot be written                                                   |
-| `add PATH...`                               | Paths relative to the current folder. Stages files, folders and deletions. Processed one by one, so earlier paths stay staged if a later one fails | path missing and untracked, outside the repository, or protected               |
-| `commit -m MSG [--author "N <e>"]`          | Commits the index                                                                                                                                  | nothing to commit, empty message, bad author                                   |
-| `log [-n N]`                                | First-parent history, default 10. "No commits yet!" is exit 0                                                                                      | a damaged object                                                               |
-| `status`                                    | Staged, unstaged, untracked, deleted; paths shown from the repository root                                                                         | damaged data                                                                   |
-| `branch` / `branch NAME` / `branch -d NAME` | List, create, delete                                                                                                                               | invalid or existing name, no commits, deleting the current or a missing branch |
-| `checkout NAME [-b]`                        | Switch, optionally creating                                                                                                                        | not found, conflict, no commits with `-b`                                      |
+| Command | Behaviour | Exit 1 when |
+|---|---|---|
+| `init` | Creates `.pygit` here; "already exists" is exit 0 | the folder cannot be written |
+| `add PATH...` | Paths relative to the current folder. Stages files, folders and deletions. Processed one by one, so earlier paths stay staged if a later one fails | path missing and untracked, outside the repository, or protected |
+| `commit -m MSG [--author "N <e>"]` | Commits the index | nothing to commit, empty message, bad author |
+| `log [-n N]` | First-parent history, default 10. "No commits yet!" is exit 0 | a damaged object |
+| `status` | Staged, unstaged, untracked, deleted; paths shown from the repository root | damaged data |
+| `branch` / `branch NAME` / `branch -d NAME` | List, create, delete | invalid or existing name, no commits, deleting the current or a missing branch |
+| `checkout NAME [-b]` | Switch, optionally creating | not found, conflict, no commits with `-b` |
 
 Argument errors exit 2 (argparse).
 
@@ -166,15 +166,15 @@ Library: `Repository(path)`, `Repository.discover()`, and the methods `init`, `a
 
 **Status** (`Repository.status`). Three snapshots: HEAD tree, index, disk. HEAD against index gives "staged"; index against disk gives "modified", "untracked" and "deleted". It hashes every working file on every run.
 
-**Checkout** (`worktree.plan_switch`). For each path, with _old_ (HEAD), _new_ (target) and _staged_ (index):
+**Checkout** (`worktree.plan_switch`). For each path, with *old* (HEAD), *new* (target) and *staged* (index):
 
-| Condition                                                                     | Action                                                |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------- |
-| old = new, or staged = new                                                    | Leave index and disk alone; local changes are carried |
-| staged ≠ old                                                                  | Conflict                                              |
-| disk file differs from staged (includes untracked files, even identical ones) | Conflict                                              |
-| otherwise, new is absent                                                      | Delete the file and the index entry                   |
-| otherwise                                                                     | Write the new blob                                    |
+| Condition | Action |
+|---|---|
+| old = new, or staged = new | Leave index and disk alone; local changes are carried |
+| staged ≠ old | Conflict |
+| disk file differs from staged (includes untracked files, even identical ones) | Conflict |
+| otherwise, new is absent | Delete the file and the index entry |
+| otherwise | Write the new blob |
 
 A missing disk file is not a conflict. It then rejects file/folder collisions: with untracked files, with links in a parent folder, and between carried staged entries and incoming paths. All conflicts are reported together. This is meant to mirror Git's two-way merge; `test_git_checkout_differential.py` compares 11 cases with real Git.
 
@@ -194,13 +194,13 @@ None at run time. Build and development only: setuptools, pytest, ruff, GitHub A
 
 The product reads **no environment variables** and no config file. `TZ` indirectly affects how `log` prints dates (`time.ctime`). Tests set `COLUMNS` and `GIT_*` to make output repeatable and to isolate real Git.
 
-| Setting                    | Where             | Effect                                         |
-| -------------------------- | ----------------- | ---------------------------------------------- |
-| `METADATA_DIR = ".pygit"`  | `worktree.py`     | Data folder name                               |
-| `DEFAULT_AUTHOR`           | `repository.py`   | Used without `--author`; a placeholder address |
-| initial branch `master`    | `Repository.init` |                                                |
-| `__version__`              | `__init__.py`     | Package version                                |
-| pytest, ruff, dependencies | `pyproject.toml`  | See sections 26 and 29                         |
+| Setting | Where | Effect |
+|---|---|---|
+| `METADATA_DIR = ".pygit"` | `worktree.py` | Data folder name |
+| `DEFAULT_AUTHOR` | `repository.py` | Used without `--author`; a placeholder address |
+| initial branch `master` | `Repository.init` | |
+| `__version__` | `__init__.py` | Package version |
+| pytest, ruff, dependencies | `pyproject.toml` | See sections 26 and 29 |
 
 ## 15. Error Handling and Failure Management
 
@@ -223,17 +223,17 @@ Writes to objects, index, refs and HEAD go through `fileio.write_atomic` (tempor
 
 The threat model is accidental damage and a damaged or hand-edited `.pygit`, not a hostile local user.
 
-| Control                                                                       | State                                                                                                |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Typed paths cannot leave the repository or enter `.git`/`.pygit` (`repo_key`) | Implemented                                                                                          |
-| Tree entry names checked when read (`check_entry_name`)                       | Implemented                                                                                          |
-| Branch names cannot escape `refs/heads`                                       | Implemented                                                                                          |
-| Header injection through author                                               | Implemented                                                                                          |
-| Object hash verified on every load                                            | Implemented (SHA-1, no collision detection)                                                          |
-| Paths stored in a hand-edited index                                           | **Partial:** not validated on load; the resulting tree is refused when read back                     |
-| Symlinks                                                                      | **Partial:** links leading outside are refused or skipped; checks and writes are not one atomic step |
-| Locking, signing, resource limits (huge or bomb objects)                      | Missing                                                                                              |
-| Windows and macOS path edge cases (short names, Unicode normalisation)        | **Unverified** beyond the tests                                                                      |
+| Control | State |
+|---|---|
+| Typed paths cannot leave the repository or enter `.git`/`.pygit` (`repo_key`) | Implemented |
+| Tree entry names checked when read (`check_entry_name`) | Implemented |
+| Branch names cannot escape `refs/heads` | Implemented |
+| Header injection through author | Implemented |
+| Object hash verified on every load | Implemented (SHA-1, no collision detection) |
+| Paths stored in a hand-edited index | **Partial:** not validated on load; the resulting tree is refused when read back |
+| Symlinks | **Partial:** links leading outside are refused or skipped; checks and writes are not one atomic step |
+| Locking, signing, resource limits (huge or bomb objects) | Missing |
+| Windows and macOS path edge cases (short names, Unicode normalisation) | **Unverified** beyond the tests |
 
 No secrets are stored or needed. Note that `add .` will store any secret files in the folder (section 23).
 
@@ -253,14 +253,14 @@ See the diagram in section 3; it has no cycles. `worktree.py` is depended on by 
 
 ## 19. Important Design Decisions
 
-| Decision                                    | Reason                                                                                |
-| ------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `.pygit`, not `.git`                        | **Verified** (code comment): never write into a real repository                       |
-| JSON index instead of Git's binary one      | **Verified** (project decision): readable and simple; the one large format difference |
-| Git-compatible object format and tree order | Lets real Git verify the output (`test_git_interop.py`)                               |
-| Plan, then apply with rollback for checkout | A refusal must change nothing                                                         |
-| Repository never prints                     | Keeps exit codes and output in one place and the logic testable                       |
-| Stricter branch names than Git              | **Verified** (docstring): a branch is a file and may live on Windows                  |
+| Decision | Reason |
+|---|---|
+| `.pygit`, not `.git` | **Verified** (code comment): never write into a real repository |
+| JSON index instead of Git's binary one | **Verified** (project decision): readable and simple; the one large format difference |
+| Git-compatible object format and tree order | Lets real Git verify the output (`test_git_interop.py`) |
+| Plan, then apply with rollback for checkout | A refusal must change nothing |
+| Repository never prints | Keeps exit codes and output in one place and the logic testable |
+| Stricter branch names than Git | **Verified** (docstring): a branch is a file and may live on Windows |
 
 ## 20. Coding Patterns and Conventions
 
@@ -301,15 +301,15 @@ See the diagram in section 3; it has no cycles. `worktree.py` is depended on by 
 
 ## 24. Technical Debt and Known Limitations
 
-| Issue                                                                                                   | Where                    | Impact and improvement                                 |
-| ------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------ |
-| No ignore rules                                                                                         | `worktree.working_files` | Unwanted files staged and listed; support `.gitignore` |
-| Stale "KNOWN ISSUE (audit G)" comment; the write is now atomic                                          | `Index.save`             | Misleading; delete the comment                         |
-| `log` indents only the first line of a message                                                          | `cli._run`               | Indent each line                                       |
-| `log` with no commits uses a bare `return`                                                              | `cli._run`               | Return 0 explicitly                                    |
-| `add_file` and `add_directory` each load and save the index; `add_path` resolves the path several times | `repository.py`          | Duplication; load once per command                     |
-| No locking                                                                                              | whole program            | Lost updates; add a lock file                          |
-| CLI lines run in subprocesses are not counted by coverage                                               | tests                    | Coverage for `cli.py` reads 0%                         |
+| Issue | Where | Impact and improvement |
+|---|---|---|
+| No ignore rules | `worktree.working_files` | Unwanted files staged and listed; support `.gitignore` |
+| Stale "KNOWN ISSUE (audit G)" comment; the write is now atomic | `Index.save` | Misleading; delete the comment |
+| `log` indents only the first line of a message | `cli._run` | Indent each line |
+| `log` with no commits uses a bare `return` | `cli._run` | Return 0 explicitly |
+| `add_file` and `add_directory` each load and save the index; `add_path` resolves the path several times | `repository.py` | Duplication; load once per command |
+| No locking | whole program | Lost updates; add a lock file |
+| CLI lines run in subprocesses are not counted by coverage | tests | Coverage for `cli.py` reads 0% |
 
 Missing features: merge, diff, remotes, tags, `rm`, unstage/reset, detached checkout, file modes.
 
@@ -338,32 +338,32 @@ The activation lines are **Unverified** here (standard venv usage).
 
 ## 28. Infrastructure and Production Environment
 
-Not applicable apart from CI (`.github/workflows/ci.yml`): a lint job, a test matrix (Ubuntu and Windows × Python 3.9-3.14) and an install check on both systems. Triggered by pushes to `main` and pull requests, with read-only permission.
+Not applicable apart from CI (`.github/workflows/ci.yml`): a lint job, a test matrix (Ubuntu and Windows × Python 3.9–3.14) and an install check on both systems. Triggered by pushes to `main` and pull requests, with read-only permission.
 
 ## 29. Testing Architecture and Quality Assurance
 
 412 tests (see `RESULTS.md`). `pytest` with `xfail_strict`; `ruff` for errors, imports and bug patterns. No type checker or formatter is configured.
 
-| Layer                                      | Files                                                                                                           |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Objects, storage, atomic writes, integrity | `test_objects`, `test_storage`, `test_fileio`, `test_integrity`                                                 |
-| Operations                                 | `test_workflow`, `test_staging_and_commits`, `test_branches`, `test_checkout`, `test_paths`, `test_refnames`    |
-| Command line                               | `test_cli`, `test_cli_errors`, `test_cli_golden`, `test_portability`                                            |
-| Against real Git                           | `test_git_differential`, `test_git_branches_differential`, `test_git_checkout_differential`, `test_git_interop` |
-| Audit regressions                          | `test_known_bugs`                                                                                               |
+| Layer | Files |
+|---|---|
+| Objects, storage, atomic writes, integrity | `test_objects`, `test_storage`, `test_fileio`, `test_integrity` |
+| Operations | `test_workflow`, `test_staging_and_commits`, `test_branches`, `test_checkout`, `test_paths`, `test_refnames` |
+| Command line | `test_cli`, `test_cli_errors`, `test_cli_golden`, `test_portability` |
+| Against real Git | `test_git_differential`, `test_git_branches_differential`, `test_git_checkout_differential`, `test_git_interop` |
+| Audit regressions | `test_known_bugs` |
 
 Fixtures `repo` and `nested_repo` give throwaway repositories. Failures are simulated with `monkeypatch`. Add a test next to the behaviour it covers; for Git-like behaviour, prefer a differential case. **Gaps:** concurrency, a killed process, large files, non-UTF-8 names, macOS.
 
 ## 30. Development Commands and Workflows
 
-| Command                                         | Purpose               | Verified                         |
-| ----------------------------------------------- | --------------------- | -------------------------------- |
-| `python -m pip install -e ".[dev]"`             | Set up                | Linux                            |
-| `python -m pytest`                              | All tests             | Linux; Windows at earlier stages |
-| `python -m pytest tests/test_checkout.py -q`    | One file              | Linux                            |
-| `ruff check .` (`--fix`)                        | Lint                  | Linux                            |
-| `python tests/golden/record.py --entry main.py` | Re-record transcripts | Linux                            |
-| `python -m pip install .`                       | Normal install        | Linux                            |
+| Command | Purpose | Verified |
+|---|---|---|
+| `python -m pip install -e ".[dev]"` | Set up | Linux |
+| `python -m pytest` | All tests | Linux; Windows at earlier stages |
+| `python -m pytest tests/test_checkout.py -q` | One file | Linux |
+| `ruff check .` (`--fix`) | Lint | Linux |
+| `python tests/golden/record.py --entry main.py` | Re-record transcripts | Linux |
+| `python -m pip install .` | Normal install | Linux |
 
 There are no format, type-check, migration, seed or deploy commands.
 
@@ -381,16 +381,16 @@ python -c "import zlib,sys;print(zlib.decompress(open(sys.argv[1],'rb').read()))
 
 ## 33. Debugging and Troubleshooting
 
-| Symptom                                     | Cause and action                                                                                                                |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `Not a git repository`                      | No `.pygit` here or above. A demo made by an older version has its data in `.git`; rename that folder only if this tool made it |
-| `Index file ... is corrupt`                 | Delete `.pygit/index`; it is rebuilt from HEAD. Staged changes are lost                                                         |
-| `Object ... is corrupt`                     | Re-`add` the same content to rewrite that object, or restore from a copy                                                        |
-| `Branch ... does not contain a commit hash` | Repair the ref file with a known hash                                                                                           |
-| Checkout refuses                            | Commit or move the listed files                                                                                                 |
-| `ImportError` in tests                      | Reinstall with `pip install -e ".[dev]"`; check files match the repository                                                      |
-| Golden test differs                         | An output change, or a Python version wording difference (see `scenarios.normalise`)                                            |
-| Stray `.tmp-...` files                      | A process was killed mid-write; safe to delete                                                                                  |
+| Symptom | Cause and action |
+|---|---|
+| `Not a git repository` | No `.pygit` here or above. A demo made by an older version has its data in `.git`; rename that folder only if this tool made it |
+| `Index file ... is corrupt` | Delete `.pygit/index`; it is rebuilt from HEAD. Staged changes are lost |
+| `Object ... is corrupt` | Re-`add` the same content to rewrite that object, or restore from a copy |
+| `Branch ... does not contain a commit hash` | Repair the ref file with a known hash |
+| Checkout refuses | Commit or move the listed files |
+| `ImportError` in tests | Reinstall with `pip install -e ".[dev]"`; check files match the repository |
+| Golden test differs | An output change, or a Python version wording difference (see `scenarios.normalise`) |
+| Stray `.tmp-...` files | A process was killed mid-write; safe to delete |
 
 ## 34. Known Limitations and Unresolved Questions
 
@@ -408,12 +408,12 @@ Hard to change later: the data folder name, the index format and branch-name rul
 
 Update this file in the same commit as the change.
 
-| Change                           | Sections            |
-| -------------------------------- | ------------------- |
-| Command or output                | 10, 11, README      |
-| `.pygit` layout or object format | 8, 9, 19            |
-| New module or import direction   | 2, 3, 18            |
-| Errors                           | 15, 33              |
-| Tests, CI or tooling             | 28-30, `RESULTS.md` |
+| Change | Sections |
+|---|---|
+| Command or output | 10, 11, README |
+| `.pygit` layout or object format | 8, 9, 19 |
+| New module or import direction | 2, 3, 18 |
+| Errors | 15, 33 |
+| Tests, CI or tooling | 28–30, `RESULTS.md` |
 
 Keep diagrams to what the imports and calls actually do.
