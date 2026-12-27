@@ -1,4 +1,4 @@
-# DEVELOPER.md — Spawn (Git Clone) Technical Handbook
+# DEVELOPER.md — Git-Implementation-in-Python (Git Clone) Technical Handbook
 
 > Written for the returning maintainer. Read this before touching the code. It explains the *why*, not just the *what*.
 >
@@ -11,19 +11,19 @@
 **The single most important thing to understand about this codebase: `Repository.commit()` builds each new commit's tree *entirely* from the current staging index, with no reference to the parent commit's tree, and then wipes the index to `{}` immediately after committing.** Concretely:
 
 ```
-spawn add file1.txt
-spawn commit -m "first"       # tree = {file1.txt}
-spawn add file2.txt
-spawn commit -m "second"      # tree = {file2.txt}  ← file1.txt is GONE, even though it was never deleted
+python main.py add file1.txt
+python main.py commit -m "first"       # tree = {file1.txt}
+python main.py add file2.txt
+python main.py commit -m "second"      # tree = {file2.txt}  ← file1.txt is GONE, even though it was never deleted
 ```
 
-Real Git's index persists across commits and always represents "the full next snapshot," carrying forward everything from the previous commit plus whatever's changed. Here, because `save_index({})` runs at the end of every successful `commit()` (and again after every `checkout()`), **the only way to use this tool without silently losing files from history is to re-`add` the entire working directory before every single commit** (e.g., always `spawn add .`-equivalent, never just the one or two files you actually changed). This isn't a cosmetic bug — it breaks the core "commits are cumulative snapshots" guarantee that defines what a version control system is for. See [§10](#10-business-logic) and [§23 Common Pitfalls](#23-common-pitfalls) for the full mechanics and the fix.
+Real Git's index persists across commits and always represents "the full next snapshot," carrying forward everything from the previous commit plus whatever's changed. Here, because `save_index({})` runs at the end of every successful `commit()` (and again after every `checkout()`), **the only way to use this tool without silently losing files from history is to re-`add` the entire working directory before every single commit** (e.g., always `python main.py add .`-equivalent, never just the one or two files you actually changed). This isn't a cosmetic bug — it breaks the core "commits are cumulative snapshots" guarantee that defines what a version control system is for. See [§10](#10-business-logic) and [§23 Common Pitfalls](#23-common-pitfalls) for the full mechanics and the fix.
 
 ---
 
 ## 1. Project Overview
 
-**Spawn** is a from-scratch, educational reimplementation of Git's core internals in a single Python file. It is not a wrapper around the real `git` binary — it implements its own content-addressable object store, its own tree/commit object model, its own branch refs, and its own working-directory checkout logic, all using the same conceptual building blocks as real Git (SHA-1 content hashing, zlib-compressed loose objects, a `.git`-shaped directory layout) but with its own simplified index format (JSON instead of Git's binary index) and its own (buggy — see above) commit-snapshot semantics.
+**Git-Implementation-in-Python** is a from-scratch, educational reimplementation of Git's core internals in a single Python file. It is not a wrapper around the real `git` binary — it implements its own content-addressable object store, its own tree/commit object model, its own branch refs, and its own working-directory checkout logic, all using the same conceptual building blocks as real Git (SHA-1 content hashing, zlib-compressed loose objects, a `.git`-shaped directory layout) but with its own simplified index format (JSON instead of Git's binary index) and its own (buggy — see above) commit-snapshot semantics.
 
 **Primary purpose:** almost certainly a learning/teaching project — the kind of exercise commonly used to understand "how does Git actually work under the hood" by rebuilding its object model (blobs, trees, commits, content-addressing via hashing, branches-as-pointer-files) from first principles, rather than a tool meant to replace `git` for real work.
 
@@ -47,14 +47,14 @@ Real Git's index persists across commits and always represents "the full next sn
 ## 2. Repository Structure
 
 ```
-Spawn_Git_Clone-main/
-├── README.md      # One line: "Spawn - A simple Git clone!"
+Git-Implementation-in-Python/
+├── README.md      # One line: "Git-Implementation-in-Python - A simple Git clone!"
 └── main.py         # The entire application: object model + Repository + CLI
 ```
 
 There is no further internal structure to document — this is intentionally a single-file project. If this project grows, the natural next step (see [§21](#21-project-conventions-for-future-development)) would be splitting `main.py` into `objects.py` (the `GitObject`/`Blob`/`Tree`/`Commit` classes), `repository.py` (the `Repository` class), and `cli.py` (the `argparse` wiring) — but as it stands, everything lives in one place and that's an appropriate scale decision for a project this size.
 
-**At runtime**, running `spawn init` inside a directory creates:
+**At runtime**, running `python main.py init` inside a directory creates:
 ```
 .git/
 ├── HEAD                  # "ref: refs/heads/master\n"
@@ -118,7 +118,7 @@ Not applicable — this is a command-line tool with no UI beyond `print()` outpu
 
 ## 7. Authentication & Authorization
 
-Not applicable — this is a local, single-user CLI tool operating directly on the filesystem with the permissions of whoever runs it. There is no concept of identity beyond the free-text `--author` string attached to a commit (defaulting to `"Spawn user <user@Spawn.com>"`), which is **not verified or authenticated in any way** — exactly like real Git's `user.name`/`user.email` config, this is purely a label, not a security boundary.
+Not applicable — this is a local, single-user CLI tool operating directly on the filesystem with the permissions of whoever runs it. There is no concept of identity beyond the free-text `--author` string attached to a commit (defaulting to `"Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>"`), which is **not verified or authenticated in any way** — exactly like real Git's `user.name`/`user.email` config, this is purely a label, not a security boundary.
 
 ---
 
@@ -221,7 +221,7 @@ Any of these would restore the expected "commits are cumulative, not additive-on
 
 ## 11. Data Flow
 
-**Example: `spawn add file.txt` → `spawn commit -m "..."`**
+**Example: `python main.py add file.txt` → `python main.py commit -m "..."`**
 
 ```
 File bytes on disk
@@ -247,7 +247,7 @@ refs/heads/<branch> overwritten with commit_hash
 .git/index reset to {}                # ⚠ see the alert — this is where files not re-added get lost next time
 ```
 
-**Example: `spawn checkout other-branch`**
+**Example: `python main.py checkout other-branch`**
 ```
 Read current branch's tip commit → its tree → recursively list every file path it contains (files_to_clear)
     ↓
@@ -276,7 +276,7 @@ None. Zero third-party dependencies, zero network calls, zero cloud services —
 
 ## 14. Environment Variables
 
-None. There is no configuration beyond CLI arguments; author identity defaults to a hardcoded string (`"Spawn user <user@Spawn.com>"`) rather than reading from an environment variable or a config file (real Git reads `user.name`/`user.email` from `.gitconfig`) — worth noting as a possible small enhancement (see [§21](#21-project-conventions-for-future-development)) rather than a defect, since a fully working `--author` CLI override already exists.
+None. There is no configuration beyond CLI arguments; author identity defaults to a hardcoded string (`"Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>"`) rather than reading from an environment variable or a config file (real Git reads `user.name`/`user.email` from `.gitconfig`) — worth noting as a possible small enhancement (see [§21](#21-project-conventions-for-future-development)) rather than a defect, since a fully working `--author` CLI override already exists.
 
 ---
 

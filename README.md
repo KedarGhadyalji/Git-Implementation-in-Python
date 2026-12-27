@@ -1,6 +1,6 @@
-# Spawn - A simple Git clone!
+# Git-Implementation-in-Python - A simple Git clone!
 
-**Spawn** is a simple Git clone written in Python. It implements the core ideas behind Git such as object storage, commits, branches, trees, and a staging area, while providing an easy-to-understand command-line interface.
+**Git-Implementation-in-Python** is a simple Git clone written in Python. It implements the core ideas behind Git such as object storage, commits, branches, trees, and a staging area, while providing an easy-to-understand command-line interface.
 
 ## Features
 
@@ -18,7 +18,7 @@
 
 ```bash
 git clone <repository-url>
-cd Spawn
+cd Git-Implementation-in-Python
 ```
 
 ---
