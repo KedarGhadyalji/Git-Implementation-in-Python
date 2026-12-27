@@ -125,6 +125,14 @@ python main.py branch feature -d
 
 ---
 
+## Where data is stored, and checkout safety
+
+The repository data lives in `.pygit`, so a real Git repository's `.git` folder is never written to.
+
+`checkout` follows Git's rule: changes to files that are the same on both branches are carried over; anything that would be overwritten or deleted is refused before a single file changes. If writing fails midway, the files are put back. This does not protect against the process being killed or the power failing during a checkout.
+
+Known limitation: on a case-insensitive file system, switching between branches that differ only in the letter case of a file name is refused.
+
 ## License
 
 This project is available under the MIT License.
