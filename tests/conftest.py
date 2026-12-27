@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-import git_from_scratch as spawn
+import git_from_scratch
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -26,20 +26,20 @@ def _isolate_from_project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
 
 @pytest.fixture
-def repo(tmp_path: Path, capsys) -> spawn.Repository:
+def repo(tmp_path: Path, capsys) -> git_from_scratch.Repository:
     """A freshly initialised repository in its own temp directory."""
-    r = spawn.Repository(tmp_path)
+    r = git_from_scratch.Repository(tmp_path)
     assert r.init() is True
     capsys.readouterr()  # discard the "Initialized..." line
     return r
 
 
 @pytest.fixture
-def nested_repo(tmp_path: Path, capsys) -> spawn.Repository:
+def nested_repo(tmp_path: Path, capsys) -> git_from_scratch.Repository:
     """Repository at <tmp>/outer/repo, so '../x' stays inside the sandbox."""
     root = tmp_path / "outer" / "repo"
     root.mkdir(parents=True)
-    r = spawn.Repository(root)
+    r = git_from_scratch.Repository(root)
     assert r.init() is True
     capsys.readouterr()
     return r

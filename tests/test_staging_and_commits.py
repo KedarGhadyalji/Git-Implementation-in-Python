@@ -6,7 +6,7 @@ staging deletions and the safety of the persistent index.
 """
 import pytest
 
-import git_from_scratch as spawn
+import git_from_scratch
 from git_from_scratch.errors import CorruptIndexError
 from tests.helpers import commit_paths, head_commit, read, write
 
@@ -20,7 +20,7 @@ def commit_file(repo, name, text, msg):
 
 
 def head_tree(repo) -> str:
-    return spawn.Commit.from_content(repo.load_object(head_commit(repo)).content).tree_hash
+    return git_from_scratch.Commit.from_content(repo.load_object(head_commit(repo)).content).tree_hash
 
 
 # ------------------------------------------------- sequential commits (A) --
@@ -56,10 +56,10 @@ def test_modifying_one_file_keeps_the_others(repo):
     commit_file(repo, "b.txt", "B", "two")
     c3 = commit_file(repo, "a.txt", "A2", "three")
     flat = repo.build_index_from_tree(
-        spawn.Commit.from_content(repo.load_object(c3).content).tree_hash)
+        git_from_scratch.Commit.from_content(repo.load_object(c3).content).tree_hash)
     assert set(flat) == {"a.txt", "b.txt"}
-    assert flat["a.txt"] == spawn.Blob(b"A2").hash()
-    assert flat["b.txt"] == spawn.Blob(b"B").hash()
+    assert flat["a.txt"] == git_from_scratch.Blob(b"A2").hash()
+    assert flat["b.txt"] == git_from_scratch.Blob(b"B").hash()
 
 
 def test_checkout_round_trip_keeps_both_files(repo):
@@ -107,7 +107,7 @@ def test_modification_is_not_committed_until_added(repo):
     repo.add_path("a.txt")
     c = repo.commit("with add")
     assert c is not None
-    assert repo.build_index_from_tree(head_tree(repo))["a.txt"] == spawn.Blob(b"v2").hash()
+    assert repo.build_index_from_tree(head_tree(repo))["a.txt"] == git_from_scratch.Blob(b"v2").hash()
 
 
 # ------------------------------------------------------ staging deletions --
@@ -186,7 +186,7 @@ def test_add_dot_stages_new_modified_and_deleted_files(repo):
     repo.add_path(".")
     flat = repo.load_index()
     assert set(flat) == {"a", "c", "new"}
-    assert flat["a"] == spawn.Blob(b"changed").hash()
+    assert flat["a"] == git_from_scratch.Blob(b"changed").hash()
 
 
 def test_committing_the_deletion_of_every_file_gives_the_empty_tree(repo):

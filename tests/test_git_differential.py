@@ -24,7 +24,7 @@ from typing import Dict, List, Set, Tuple
 
 import pytest
 
-import git_from_scratch as spawn
+import git_from_scratch
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git not installed")
 
@@ -106,7 +106,7 @@ class RealGit:
 class Ours:
     def __init__(self, root: Path):
         self.root = root
-        self.repo = spawn.Repository(root)
+        self.repo = git_from_scratch.Repository(root)
         self.repo.init()
 
     def add(self, *paths: str) -> None:
@@ -126,7 +126,7 @@ class Ours:
         h = self.repo.head_commit()
         if not h:
             return {}
-        tree = spawn.Commit.from_content(self.repo.load_object(h).content).tree_hash
+        tree = git_from_scratch.Commit.from_content(self.repo.load_object(h).content).tree_hash
         return self.repo.build_index_from_tree(tree)
 
     def index(self) -> Dict[str, str]:

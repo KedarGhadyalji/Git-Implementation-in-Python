@@ -6,7 +6,7 @@ from typing import Set
 
 import pytest
 
-import git_from_scratch as spawn
+import git_from_scratch
 
 
 def known_bug(code: str, stage: int, reason: str):
@@ -20,7 +20,7 @@ def known_bug(code: str, stage: int, reason: str):
     )
 
 
-def write(repo: spawn.Repository, rel: str, text: str) -> Path:
+def write(repo: git_from_scratch.Repository, rel: str, text: str) -> Path:
     p = repo.path / rel
     p.parent.mkdir(parents=True, exist_ok=True)
     # Bytes, not write_text(): on Windows write_text turns "\n" into "\r\n",
@@ -29,21 +29,21 @@ def write(repo: spawn.Repository, rel: str, text: str) -> Path:
     return p
 
 
-def read(repo: spawn.Repository, rel: str) -> str:
+def read(repo: git_from_scratch.Repository, rel: str) -> str:
     return (repo.path / rel).read_bytes().decode("utf-8")
 
 
-def head_commit(repo: spawn.Repository) -> str | None:
+def head_commit(repo: git_from_scratch.Repository) -> str | None:
     return repo.head_commit()
 
 
-def commit_paths(repo: spawn.Repository, commit_hash: str) -> Set[str]:
+def commit_paths(repo: git_from_scratch.Repository, commit_hash: str) -> Set[str]:
     """All file paths recorded in a commit's tree (recursive)."""
-    commit = spawn.Commit.from_content(repo.load_object(commit_hash).content)
+    commit = git_from_scratch.Commit.from_content(repo.load_object(commit_hash).content)
     return set(repo.build_index_from_tree(commit.tree_hash))
 
 
-def snapshot_git_dir(repo: spawn.Repository) -> dict[str, bytes]:
+def snapshot_git_dir(repo: git_from_scratch.Repository) -> dict[str, bytes]:
     """path -> bytes for every file under .git (to prove nothing changed)."""
     return {
         str(p.relative_to(repo.git_dir)): p.read_bytes()

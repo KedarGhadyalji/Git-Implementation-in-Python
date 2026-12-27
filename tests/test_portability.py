@@ -11,7 +11,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 
 import pytest
 
-import git_from_scratch as spawn
+import git_from_scratch
 from git_from_scratch.repository import index_key, normalise_separators
 from tests.golden.scenarios import normalise
 from tests.helpers import write
@@ -77,7 +77,7 @@ def windows_text_writes(monkeypatch):
 
 def test_repository_files_keep_lf_line_endings_on_every_os(tmp_path, windows_text_writes):
     """HEAD, branch refs and the index are written like Git writes them: LF only."""
-    repo = spawn.Repository(tmp_path)
+    repo = git_from_scratch.Repository(tmp_path)
     repo.init()
     write(repo, "a.txt", "A\n")
     repo.add_path("a.txt")
