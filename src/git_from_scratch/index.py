@@ -38,7 +38,7 @@ class Index:
             return {}
 
         try:
-            data = json.loads(self.path.read_text())
+            data = json.loads(self.path.read_text(encoding="utf-8"))
         except ValueError as e:
             raise CorruptIndexError(
                 f"Index file {self.path} is corrupt ({e}); "

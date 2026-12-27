@@ -11,11 +11,18 @@ from enum import Enum
 from pathlib import Path, PurePath
 from typing import Dict, Iterator, List, Optional, Set, Tuple
 
+from .errors import (
+    BranchConflictError,
+    BranchExistsError,
+    BranchNotFoundError,
+    CurrentBranchError,
+)
 from .index import Index, read_tree, write_tree
 from .objects import Blob, Commit, GitObject, Tree
+from .refnames import validate_branch_name
 from .storage import ObjectStore, write_text_lf
 
-DEFAULT_AUTHOR = "Spawn User <user@Spawn.com>"
+DEFAULT_AUTHOR = "Git-Implementation-in-Python User <user@Git-Implementation-in-Python.com>"
 
 
 def index_key(path: PurePath, root: PurePath) -> str:
@@ -238,7 +245,7 @@ class Repository:
         if not self.head_file.exists():
             return "master"
 
-        head_content = self.head_file.read_text().strip()
+        head_content = self.head_file.read_text(encoding="utf-8").strip()
         if head_content.startswith("ref: refs/heads/"):
             return head_content[16:]
 
@@ -247,13 +254,18 @@ class Repository:
     def get_branch_commit(self, current_branch: str) -> Optional[str]:
         branch_file = self.heads_dir / current_branch
 
-        if branch_file.exists():
-            return branch_file.read_text().strip()
+        if branch_file.is_file():
+            return branch_file.read_text(encoding="utf-8").strip()
 
         return None
 
     def set_branch_commit(self, current_branch: str, commit_hash: str) -> None:
+        """Point a branch at a commit. This is the only place a branch file is
+        written, so the name is validated here: no caller, and no tampered HEAD,
+        can make it write outside refs/heads."""
+        validate_branch_name(current_branch)
         branch_file = self.heads_dir / current_branch
+        branch_file.parent.mkdir(parents=True, exist_ok=True)
         write_text_lf(branch_file, commit_hash + "\n")
 
     def head_commit(self) -> Optional[str]:
@@ -309,31 +321,88 @@ class Repository:
             count += 1
 
     # -------------------------------------------------------------- branches
+    def _check_creatable(self, name: str) -> None:
+        """Raise unless a new branch called *name* can be created.
+
+        Refuses a name that already exists, and a name that would sit inside
+        another branch (``feature/x`` while ``feature`` exists) or contain one
+        (``feature`` while ``feature/x`` exists), because a path cannot be both
+        a file and a folder.
+        """
+        target = self.heads_dir / name
+        if target.is_file():
+            raise BranchExistsError(f"A branch named {name!r} already exists")
+        if target.is_dir():
+            raise BranchConflictError(
+                f"Cannot create branch {name!r}: there are branches below '{name}/'"
+            )
+        parts = name.split("/")
+        for i in range(1, len(parts)):
+            prefix = "/".join(parts[:i])
+            if (self.heads_dir / prefix).is_file():
+                raise BranchConflictError(
+                    f"Cannot create branch {name!r}: the branch {prefix!r} already exists"
+                )
+
     def create_branch(self, name: str) -> bool:
-        """Point a new branch at the current commit. False if there are no commits."""
+        """Point a new branch at the current commit.
+
+        Returns False if there are no commits yet. Raises InvalidBranchNameError,
+        BranchExistsError or BranchConflictError if the name cannot be used.
+        """
+        validate_branch_name(name)
+        self._check_creatable(name)
         current_commit = self.head_commit()
         if current_commit:
             self.set_branch_commit(name, current_commit)
             return True
         return False
 
-    def delete_branch(self, name: str) -> bool:
-        """Delete a branch. False if it does not exist."""
-        branch_file = self.heads_dir / name
-        if branch_file.exists():
-            branch_file.unlink()
-            return True
-        return False
+    def delete_branch(self, name: str) -> None:
+        """Delete a branch.
+
+        Raises BranchNotFoundError if there is no such branch and
+        CurrentBranchError if it is the branch that is checked out.
+        """
+        validate_branch_name(name)
+        target = self.heads_dir / name
+        if not target.is_file():
+            raise BranchNotFoundError(f"Branch {name!r} not found")
+
+        current = self.heads_dir / self.get_current_branch()
+        # compare the files, not the spellings: on a case-insensitive file system
+        # "Master" and "master" are the same branch
+        if target == current or (current.is_file() and os.path.samefile(target, current)):
+            raise CurrentBranchError(
+                f"Cannot delete the branch {name!r} because you are currently on it"
+            )
+
+        target.unlink()
+        # drop folders left empty by a nested name such as feature/x
+        parent = target.parent
+        while parent != self.heads_dir and not any(parent.iterdir()):
+            parent.rmdir()
+            parent = parent.parent
 
     def list_branches(self) -> List[str]:
+        """All branch names, sorted; nested names use '/' on every system."""
         branches = []
-        for branch_file in self.heads_dir.iterdir():
-            if branch_file.is_file() and not branch_file.name.startswith("."):
-                branches.append(branch_file.name)
+        for branch_file in self.heads_dir.rglob("*"):
+            if branch_file.is_file():
+                name = branch_file.relative_to(self.heads_dir).as_posix()
+                if not any(part.startswith(".") for part in name.split("/")):
+                    branches.append(name)
         return sorted(branches)
 
     # -------------------------------------------------------------- checkout
     def checkout(self, branch: str, create_branch: bool) -> CheckoutOutcome:
+        """Switch to *branch*, creating it first when *create_branch* is true.
+
+        Raises InvalidBranchNameError for a bad name, and BranchExistsError or
+        BranchConflictError when asked to create a branch that cannot be created.
+        """
+        validate_branch_name(branch)  # before anything is read or written
+
         # computed the files to clear from the previous branch
         previous_branch = self.get_current_branch()
         files_to_clear: Set[str] = set()
@@ -350,16 +419,14 @@ class Repository:
 
         # created/moved to a new branch
         created = False
-        branch_file = self.heads_dir / branch
-        if not branch_file.exists():
-            if create_branch:
-                if previous_commit_hash:
-                    self.set_branch_commit(branch, previous_commit_hash)
-                    created = True
-                else:
-                    return CheckoutOutcome.NO_COMMITS
-            else:
-                return CheckoutOutcome.NOT_FOUND
+        if create_branch:
+            self._check_creatable(branch)
+            if not previous_commit_hash:
+                return CheckoutOutcome.NO_COMMITS
+            self.set_branch_commit(branch, previous_commit_hash)
+            created = True
+        elif not (self.heads_dir / branch).is_file():
+            return CheckoutOutcome.NOT_FOUND
 
         # KNOWN ISSUE (audit B): HEAD moves and tracked files are deleted before
         # anything is verified, so a failure below leaves a half-switched repo,

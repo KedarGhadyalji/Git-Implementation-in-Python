@@ -36,6 +36,18 @@ Each was reviewed individually:
 * New: ``staging_deletions``, ``sequential_commits_nested``, ``index_recovery``.
 
 Every other scenario is byte-identical to the Stage 2 recording.
+
+Stage 5 (branch management; fixes audit bug C). Each change was reviewed:
+
+* ``branch_edge_cases``, ``checkout_edge_cases``: deleting the current branch,
+  re-creating an existing one, ``checkout -b`` on an existing one, deleting a
+  missing one and invalid names are now errors (exit status 1). ``feature/x`` now
+  works instead of crashing, and ``branch ../../HEAD`` no longer overwrites
+  .git/HEAD, so the later ``log``/``status`` steps describe a healthy repository.
+* New: ``branch_management``.
+
+Rename (Stage 5): every recorded occurrence of the old project name became
+"Git-Implementation-in-Python", and nothing else changed in that step.
 """
 from __future__ import annotations
 
@@ -176,6 +188,20 @@ SCENARIOS: Dict[str, List[Step]] = {
         ("corrupt_index",), R("status"), R("add", "c"), R("commit", "-m", "must not run"),
         CAT(".git/index"),
         RM(".git/index"), R("status"), R("commit", "-m", "nothing"),
+    ],
+    "branch_management": [
+        R("init"), W("f.txt", "1\n"), R("add", "f.txt"), R("commit", "-m", "c1"),
+        R("branch", "feature/login"), R("branch", "feature/signup"), R("branch"),
+        R("branch", "feature"), R("branch", "feature/login/deep"),
+        R("branch", "a"), R("branch", "a/b"),
+        R("branch", "-d", "feature/login"), R("branch"), R("branch", "-d", "feature/signup"),
+        R("branch", "feature"), R("branch"), R("branch", "-d", "feature"), R("branch", "-d", "nope"),
+        R("branch", "bad name"), R("branch", "nul"), R("branch", "HEAD"), R("branch", "a<b"),
+        R("branch", "x.lock"), R("branch", "../../index"),
+        R("checkout", "team/work", "-b"), CAT(".git/HEAD"), R("status"), R("branch"),
+        R("checkout", "team"), R("checkout", "master"), R("branch", "-d", "team/work"), R("branch"),
+        R("checkout", "../../HEAD"), CAT(".git/HEAD"), R("checkout", "bad name", "-b"),
+        R("checkout", "a", "-b"), R("checkout", "a/c", "-b"), R("status"),
     ],
     "outside_a_repository": [
         R("status"), R("log"), R("add", "x"), R("commit", "-m", "m"),

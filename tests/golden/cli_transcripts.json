@@ -4,13 +4,13 @@
    "cmd": "(no arguments)",
    "exit": 0,
    "stderr": "",
-   "stdout": "usage: main.py [-h] {init,add,commit,checkout,branch,log,status} ...\n\nSpawn - A simple git clone!\n\npositional arguments:\n  {init,add,commit,checkout,branch,log,status}\n                        Available commands\n    init                Initialize a new repository\n    add                 Add files and directories to the staging area\n    commit              Create a new commit\n    checkout            Move/Create a new branch\n    branch              List or manage branches\n    log                 Show commit history\n    status              Show repository status\n\noptions:\n  -h, --help            show this help message and exit\n"
+   "stdout": "usage: main.py [-h] {init,add,commit,checkout,branch,log,status} ...\n\nGit-Implementation-in-Python - A simple git clone!\n\npositional arguments:\n  {init,add,commit,checkout,branch,log,status}\n                        Available commands\n    init                Initialize a new repository\n    add                 Add files and directories to the staging area\n    commit              Create a new commit\n    checkout            Move/Create a new branch\n    branch              List or manage branches\n    log                 Show commit history\n    status              Show repository status\n\noptions:\n  -h, --help            show this help message and exit\n"
   },
   {
    "cmd": "-h",
    "exit": 0,
    "stderr": "",
-   "stdout": "usage: main.py [-h] {init,add,commit,checkout,branch,log,status} ...\n\nSpawn - A simple git clone!\n\npositional arguments:\n  {init,add,commit,checkout,branch,log,status}\n                        Available commands\n    init                Initialize a new repository\n    add                 Add files and directories to the staging area\n    commit              Create a new commit\n    checkout            Move/Create a new branch\n    branch              List or manage branches\n    log                 Show commit history\n    status              Show repository status\n\noptions:\n  -h, --help            show this help message and exit\n"
+   "stdout": "usage: main.py [-h] {init,add,commit,checkout,branch,log,status} ...\n\nGit-Implementation-in-Python - A simple git clone!\n\npositional arguments:\n  {init,add,commit,checkout,branch,log,status}\n                        Available commands\n    init                Initialize a new repository\n    add                 Add files and directories to the staging area\n    commit              Create a new commit\n    checkout            Move/Create a new branch\n    branch              List or manage branches\n    log                 Show commit history\n    status              Show repository status\n\noptions:\n  -h, --help            show this help message and exit\n"
   },
   {
    "cmd": "frobnicate",
@@ -120,7 +120,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    first\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    first\n\n"
   },
   {
    "cmd": "branch",
@@ -168,7 +168,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Ada <ada@example.com>\nDate: <DATE>\n\n    second\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    first\n\n"
+   "stdout": "commit <HASH>\nAuthor: Ada <ada@example.com>\nDate: <DATE>\n\n    second\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    first\n\n"
   },
   {
    "cmd": "log -n 1",
@@ -252,9 +252,9 @@
   },
   {
    "cmd": "branch -d nope",
-   "exit": 0,
+   "exit": 1,
    "stderr": "",
-   "stdout": "Branch nope not found\n"
+   "stdout": "Error: Branch 'nope' not found\n"
   },
   {
    "cmd": "branch -d",
@@ -270,9 +270,9 @@
   },
   {
    "cmd": "branch feature/x",
-   "exit": 1,
+   "exit": 0,
    "stderr": "",
-   "stdout": "Error: [Errno 2] No such file or directory: '<TMP>/.git/refs/heads/feature/x'\n"
+   "stdout": "Created branch feature/x\n"
   },
   {
    "cmd": "branch old",
@@ -294,15 +294,15 @@
   },
   {
    "cmd": "branch old",
-   "exit": 0,
+   "exit": 1,
    "stderr": "",
-   "stdout": "Created branch old\n"
+   "stdout": "Error: A branch named 'old' already exists\n"
   },
   {
    "cmd": "branch",
    "exit": 0,
    "stderr": "",
-   "stdout": "* master\n  old\n"
+   "stdout": "  feature/x\n* master\n  old\n"
   },
   {
    "cmd": "branch -d old",
@@ -312,21 +312,21 @@
   },
   {
    "cmd": "branch -d master",
-   "exit": 0,
+   "exit": 1,
    "stderr": "",
-   "stdout": "Deleted branch master\n"
+   "stdout": "Error: Cannot delete the branch 'master' because you are currently on it\n"
   },
   {
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "No commits yet!\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   },
   {
    "cmd": "status",
    "exit": 0,
    "stderr": "",
-   "stdout": "On branch master\n\nChanges to be committed:\n   new file: f\n"
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
   },
   {
    "cmd": "add g",
@@ -344,43 +344,267 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    orphan\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    orphan\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   },
   {
    "cmd": "branch bad name",
-   "exit": 0,
+   "exit": 1,
    "stderr": "",
-   "stdout": "Created branch bad name\n"
+   "stdout": "Error: 'bad name' is not a valid branch name (it contains ' ')\n"
   },
   {
    "cmd": "branch",
    "exit": 0,
    "stderr": "",
-   "stdout": "  bad name\n* master\n"
+   "stdout": "  feature/x\n* master\n"
   },
   {
    "cmd": "branch ../../HEAD",
-   "exit": 0,
+   "exit": 1,
    "stderr": "",
-   "stdout": "Created branch ../../HEAD\n"
+   "stdout": "Error: '../../HEAD' is not a valid branch name (it contains '..')\n"
   },
   {
    "cmd": "cat .git/HEAD",
    "exit": 0,
    "stderr": "",
-   "stdout": "<HASH>\n"
+   "stdout": "ref: refs/heads/master\n"
   },
   {
    "cmd": "status",
    "exit": 0,
    "stderr": "",
-   "stdout": "On branch HEAD\n\nChanges to be committed:\n   new file: f\n   new file: g\n"
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
   },
   {
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "No commits yet!\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    orphan\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
+  }
+ ],
+ "branch_management": [
+  {
+   "cmd": "init",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+  },
+  {
+   "cmd": "add f.txt",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Added f.txt\n"
+  },
+  {
+   "cmd": "commit -m c1",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created commit <HASH> on branch master\n"
+  },
+  {
+   "cmd": "branch feature/login",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created branch feature/login\n"
+  },
+  {
+   "cmd": "branch feature/signup",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created branch feature/signup\n"
+  },
+  {
+   "cmd": "branch",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "  feature/login\n  feature/signup\n* master\n"
+  },
+  {
+   "cmd": "branch feature",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Cannot create branch 'feature': there are branches below 'feature/'\n"
+  },
+  {
+   "cmd": "branch feature/login/deep",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Cannot create branch 'feature/login/deep': the branch 'feature/login' already exists\n"
+  },
+  {
+   "cmd": "branch a",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created branch a\n"
+  },
+  {
+   "cmd": "branch a/b",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Cannot create branch 'a/b': the branch 'a' already exists\n"
+  },
+  {
+   "cmd": "branch -d feature/login",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Deleted branch feature/login\n"
+  },
+  {
+   "cmd": "branch",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "  a\n  feature/signup\n* master\n"
+  },
+  {
+   "cmd": "branch -d feature/signup",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Deleted branch feature/signup\n"
+  },
+  {
+   "cmd": "branch feature",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created branch feature\n"
+  },
+  {
+   "cmd": "branch",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "  a\n  feature\n* master\n"
+  },
+  {
+   "cmd": "branch -d feature",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Deleted branch feature\n"
+  },
+  {
+   "cmd": "branch -d nope",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Branch 'nope' not found\n"
+  },
+  {
+   "cmd": "branch bad name",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: 'bad name' is not a valid branch name (it contains ' ')\n"
+  },
+  {
+   "cmd": "branch nul",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: 'nul' is not a valid branch name ('nul' is a reserved device name on Windows)\n"
+  },
+  {
+   "cmd": "branch HEAD",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: 'HEAD' is not a valid branch name (that name is reserved)\n"
+  },
+  {
+   "cmd": "branch a<b",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: 'a<b' is not a valid branch name (it contains '<')\n"
+  },
+  {
+   "cmd": "branch x.lock",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: 'x.lock' is not a valid branch name (a part of it ends with '.lock')\n"
+  },
+  {
+   "cmd": "branch ../../index",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: '../../index' is not a valid branch name (it contains '..')\n"
+  },
+  {
+   "cmd": "checkout team/work -b",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Created new branch team/work\nSwitched to branch team/work\n"
+  },
+  {
+   "cmd": "cat .git/HEAD",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "ref: refs/heads/team/work\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch team/work\n\nnothing to commit, working tree clean\n"
+  },
+  {
+   "cmd": "branch",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "  a\n  master\n* team/work\n"
+  },
+  {
+   "cmd": "checkout team",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Branch 'team' not found.\nUse 'python3 main.py checkout -b {branch}' to create and switch to a new branch.\n"
+  },
+  {
+   "cmd": "checkout master",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Switched to branch master\n"
+  },
+  {
+   "cmd": "branch -d team/work",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Deleted branch team/work\n"
+  },
+  {
+   "cmd": "branch",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "  a\n* master\n"
+  },
+  {
+   "cmd": "checkout ../../HEAD",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: '../../HEAD' is not a valid branch name (it contains '..')\n"
+  },
+  {
+   "cmd": "cat .git/HEAD",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "ref: refs/heads/master\n"
+  },
+  {
+   "cmd": "checkout bad name -b",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: 'bad name' is not a valid branch name (it contains ' ')\n"
+  },
+  {
+   "cmd": "checkout a -b",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: A branch named 'a' already exists\n"
+  },
+  {
+   "cmd": "checkout a/c -b",
+   "exit": 1,
+   "stderr": "",
+   "stdout": "Error: Cannot create branch 'a/c': the branch 'a' already exists\n"
+  },
+  {
+   "cmd": "status",
+   "exit": 0,
+   "stderr": "",
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
   }
  ],
  "checkout_edge_cases": [
@@ -434,9 +658,9 @@
   },
   {
    "cmd": "checkout dup -b",
-   "exit": 0,
+   "exit": 1,
    "stderr": "",
-   "stdout": "Switched to branch dup\n"
+   "stdout": "Error: A branch named 'dup' already exists\n"
   },
   {
    "cmd": "checkout master",
@@ -552,7 +776,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    c1\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   }
  ],
  "incremental_commits": [
@@ -590,7 +814,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    second\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    first\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    second\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    first\n\n"
   },
   {
    "cmd": "status",
@@ -688,7 +912,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    c1\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   },
   {
    "cmd": "status",
@@ -810,7 +1034,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    c1\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   }
  ],
  "missing_tree_objects": [
@@ -842,7 +1066,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    c1\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   },
   {
    "cmd": "checkout other -b",
@@ -866,7 +1090,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    c1\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   },
   {
    "cmd": "checkout other",
@@ -970,7 +1194,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    on other\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    v2\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    nested\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    on other\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    v2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    nested\n\n"
   },
   {
    "cmd": "add .",
@@ -1062,7 +1286,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    first\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    first\n\n"
   }
  ],
  "outside_a_repository": [
@@ -1210,7 +1434,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    four\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    three\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    two\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    one\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    four\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    three\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    two\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    one\n\n"
   },
   {
    "cmd": "checkout old",
@@ -1326,7 +1550,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    drop a\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    one\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    drop a\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    one\n\n"
   },
   {
    "cmd": "add src",
@@ -1428,7 +1652,7 @@
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    empty\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    sync\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    drop src\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    drop x\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    drop a\n\ncommit <HASH>\nAuthor: Spawn user <user@Spawn.com>\nDate: <DATE>\n\n    one\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    empty\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    sync\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    drop src\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    drop x\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    drop a\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    one\n\n"
   },
   {
    "cmd": "add emptied",

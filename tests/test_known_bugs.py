@@ -5,7 +5,7 @@ Each test asserts the CORRECT behaviour and is currently expected to fail
 makes its test pass, strict mode flags it, and the marker is then deleted.
 
 Letters refer to the audit report (section 4). Bugs that have been fixed move
-out of this file into regular regression tests (A and D in Stage 3).
+out of this file into regular regression tests (A and D in Stage 3, C in Stage 5).
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-import git_from_scratch as spawn
+import git_from_scratch
 from tests.helpers import commit_paths, head_commit, known_bug, read, snapshot_git_dir, write
 
 MAIN = Path(__file__).resolve().parent.parent / "main.py"
@@ -85,7 +85,7 @@ def test_checkout_does_not_silently_drop_staged_changes(repo):
     write(repo, "f.txt", "STAGED")
     repo.add_path("f.txt")
     attempt(repo.checkout, "dev", False)
-    assert repo.load_index().get("f.txt") == spawn.Blob(b"STAGED").hash() or (
+    assert repo.load_index().get("f.txt") == git_from_scratch.Blob(b"STAGED").hash() or (
         read(repo, "f.txt") == "STAGED"
     )
 
@@ -93,7 +93,7 @@ def test_checkout_does_not_silently_drop_staged_changes(repo):
 @known_bug("B", 6, "HEAD/files are mutated before the restore can fail")
 def test_failed_checkout_leaves_repository_unchanged(repo):
     _two_branches(repo)  # on master, clean: f.txt == "1", no g.txt
-    blob = spawn.Blob(b"from-dev").hash()
+    blob = git_from_scratch.Blob(b"from-dev").hash()
     (repo.objects_dir / blob[:2] / blob[2:]).unlink()  # dev now unrestorable
     before_head = (repo.git_dir / "HEAD").read_text()
     attempt(repo.checkout, "dev", False)
@@ -108,10 +108,10 @@ def test_checkout_file_directory_conflict_is_atomic(repo):
     repo.add_path("x")
     repo.commit("dir x")
     # craft a branch whose tree has a FILE named x
-    blob = repo.store_object(spawn.Blob(b"i am a file\n"))
-    tree = spawn.Tree()
+    blob = repo.store_object(git_from_scratch.Blob(b"i am a file\n"))
+    tree = git_from_scratch.Tree()
     tree.add_entry("100644", "x", blob)
-    commit = spawn.Commit(repo.store_object(tree), [], "a", "a", "file x")
+    commit = git_from_scratch.Commit(repo.store_object(tree), [], "a", "a", "file x")
     repo.set_branch_commit("filex", repo.store_object(commit))
     attempt(repo.checkout, "filex", False)
     # either the switch fully succeeded or nothing changed at all
@@ -120,60 +120,6 @@ def test_checkout_file_directory_conflict_is_atomic(repo):
         assert (repo.path / "x").is_file()
     else:
         assert read(repo, "x/y.txt") == "in-dir"
-
-
-# ======================================================================
-# C. Branch management
-# ======================================================================
-@known_bug("C", 5, "branch -d happily deletes the checked-out branch")
-def test_cannot_delete_current_branch(repo):
-    commit_file(repo, "f.txt", "1", "c1")
-    attempt(repo.delete_branch, "master")
-    assert (repo.heads_dir / "master").exists()
-
-
-@known_bug("C", 5, "`branch <existing>` silently moves the branch pointer")
-def test_branch_does_not_overwrite_existing_branch(repo):
-    c1 = commit_file(repo, "f.txt", "1", "c1")
-    repo.create_branch("old")
-    commit_file(repo, "f.txt", "2", "c2")
-    attempt(repo.create_branch, "old")
-    assert repo.get_branch_commit("old") == c1
-
-
-@known_bug("C", 5, "`checkout -b <existing>` is accepted instead of rejected")
-def test_checkout_dash_b_rejects_existing_branch(repo):
-    commit_file(repo, "f.txt", "1", "c1")
-    repo.create_branch("dup")
-    attempt(repo.checkout, "dup", True)
-    assert repo.get_current_branch() == "master"
-
-
-@known_bug("C", 5, "deleting a missing branch should be an error, not exit 0")
-def test_deleting_missing_branch_is_an_error(repo):
-    commit_file(repo, "f.txt", "1", "c1")
-    with pytest.raises(Exception):
-        repo.delete_branch("ghost")
-
-
-@known_bug("C", 5, "branch names are not validated (corrupts HEAD, escapes refs/)")
-@pytest.mark.parametrize(
-    "bad_name",
-    ["../../HEAD", "../../index", "a..b", "bad name", "x.lock", "trail/", "-lead", "a~b"],
-)
-def test_invalid_branch_names_leave_repository_untouched(repo, bad_name):
-    commit_file(repo, "f.txt", "1", "c1")
-    before = snapshot_git_dir(repo)
-    attempt(repo.create_branch, bad_name)
-    assert snapshot_git_dir(repo) == before
-
-
-@known_bug("C", 5, "branch names are not validated on checkout -b either")
-def test_checkout_dash_b_rejects_invalid_name(repo):
-    commit_file(repo, "f.txt", "1", "c1")
-    before = snapshot_git_dir(repo)
-    attempt(repo.checkout, "../../HEAD", True)
-    assert snapshot_git_dir(repo) == before
 
 
 # ======================================================================
@@ -204,10 +150,10 @@ def test_add_rejects_files_inside_git_dir(repo):
 def test_checkout_refuses_tree_entries_that_escape_the_repo(nested_repo):
     r = nested_repo
     commit_file(r, "base.txt", "b", "base")
-    blob = r.store_object(spawn.Blob(b"pwned\n"))
-    tree = spawn.Tree()
+    blob = r.store_object(git_from_scratch.Blob(b"pwned\n"))
+    tree = git_from_scratch.Tree()
     tree.add_entry("100644", "../escaped.txt", blob)
-    evil = spawn.Commit(r.store_object(tree), [], "a", "a", "evil")
+    evil = git_from_scratch.Commit(r.store_object(tree), [], "a", "a", "evil")
     r.set_branch_commit("evil", r.store_object(evil))
     attempt(r.checkout, "evil", False)
     assert not (r.path.parent / "escaped.txt").exists()
@@ -220,7 +166,7 @@ def test_checkout_refuses_tree_entries_that_escape_the_repo(nested_repo):
 def test_load_object_detects_tampering(repo):
     import zlib
 
-    h = repo.store_object(spawn.Blob(b"original"))
+    h = repo.store_object(git_from_scratch.Blob(b"original"))
     (repo.objects_dir / h[:2] / h[2:]).write_bytes(zlib.compress(b"blob 6\0TAMPER"))
     with pytest.raises(Exception):
         repo.load_object(h)
@@ -242,8 +188,8 @@ def test_truncated_object_is_repaired_on_readd(repo):
 # ======================================================================
 @known_bug("H", 7, "Tree.from_content() leaves .content empty, so hash() is wrong")
 def test_parsed_tree_rehashes_to_same_value():
-    t = spawn.Tree([("100644", "a.txt", "a" * 40)])
-    assert spawn.Tree.from_content(t.content).hash() == t.hash()
+    t = git_from_scratch.Tree([("100644", "a.txt", "a" * 40)])
+    assert git_from_scratch.Tree.from_content(t.content).hash() == t.hash()
 
 
 @known_bug("H", 7, "--author may contain newlines and inject commit headers")
@@ -334,5 +280,5 @@ _UNSAFE = {"branch-create", "branch-delete", "checkout", "checkout-new"}
 def test_operations_leave_a_real_git_repository_untouched(tmp_path, op):
     _real_git_repo(tmp_path)
     before = _tree_snapshot(tmp_path)
-    attempt(_FOREIGN_OPS[op], spawn.Repository(tmp_path))
+    attempt(_FOREIGN_OPS[op], git_from_scratch.Repository(tmp_path))
     assert _tree_snapshot(tmp_path) == before

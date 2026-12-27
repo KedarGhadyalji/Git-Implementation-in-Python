@@ -10,11 +10,11 @@ from .repository import CheckoutOutcome, Repository, StatusReport
 
 # NOTE: differs from repository.DEFAULT_AUTHOR ("User" vs "user"); preserved
 # from the original implementation. To be unified in a later stage.
-CLI_DEFAULT_AUTHOR = "Spawn user <user@Spawn.com>"
+CLI_DEFAULT_AUTHOR = "Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>"
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Spawn - A simple git clone!")
+    parser = argparse.ArgumentParser(description="Git-Implementation-in-Python - A simple git clone!")
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
     # init command
@@ -161,10 +161,8 @@ def _run(args: argparse.Namespace, repo: Repository) -> None:
         # Truthiness (not `is None`) on purpose: `branch ""` and `branch -d`
         # with no name fall through to listing, as in the original.
         if args.delete and args.name:
-            if repo.delete_branch(args.name):
-                print(f"Deleted branch {args.name}")
-            else:
-                print(f"Branch {args.name} not found")
+            repo.delete_branch(args.name)
+            print(f"Deleted branch {args.name}")
         elif args.name:
             if repo.create_branch(args.name):
                 print(f"Created branch {args.name}")

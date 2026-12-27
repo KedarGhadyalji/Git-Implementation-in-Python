@@ -6,7 +6,7 @@ test_known_bugs.py instead.
 """
 import pytest
 
-import git_from_scratch as spawn
+import git_from_scratch
 from tests.helpers import commit_paths, head_commit, read, write
 
 
@@ -54,7 +54,7 @@ def test_first_commit_records_tree_and_advances_branch(repo):
     h = repo.commit("first")
     assert h is not None
     assert head_commit(repo) == h
-    commit = spawn.Commit.from_content(repo.load_object(h).content)
+    commit = git_from_scratch.Commit.from_content(repo.load_object(h).content)
     assert commit.parent_hashes == []
     assert commit.message == "first"
     assert commit_paths(repo, h) == {"a.txt"}
@@ -77,7 +77,7 @@ def test_second_commit_has_first_as_parent(repo):
     repo.add_path("a.txt")
     c2 = repo.commit("two")
     assert c1 != c2
-    parent = spawn.Commit.from_content(repo.load_object(c2).content).parent_hashes
+    parent = git_from_scratch.Commit.from_content(repo.load_object(c2).content).parent_hashes
     assert parent == [c1]
 
 
@@ -109,7 +109,7 @@ def test_commit_records_custom_author(repo):
     write(repo, "a.txt", "A")
     repo.add_path("a.txt")
     h = repo.commit("m", author="Ada <ada@example.com>")
-    c = spawn.Commit.from_content(repo.load_object(h).content)
+    c = git_from_scratch.Commit.from_content(repo.load_object(h).content)
     assert c.author == "Ada <ada@example.com>"
 
 
@@ -159,19 +159,15 @@ def test_branch_before_first_commit_is_a_noop(repo):
 def test_delete_other_branch(repo):
     _one_commit(repo)
     repo.create_branch("feature")
-    assert repo.delete_branch("feature") is True
+    repo.delete_branch("feature")
     assert not (repo.heads_dir / "feature").exists()
-
-
-def test_delete_missing_branch_reports_false(repo):
-    assert repo.delete_branch("ghost") is False
 
 
 # --------------------------------------------------------------- checkout --
 def test_checkout_new_branch_switches_head(repo):
     c1 = _one_commit(repo)
     outcome = repo.checkout("feature", create_branch=True)
-    assert outcome is spawn.CheckoutOutcome.CREATED_AND_SWITCHED
+    assert outcome is git_from_scratch.CheckoutOutcome.CREATED_AND_SWITCHED
     assert repo.get_current_branch() == "feature"
     assert repo.get_branch_commit("feature") == c1
     assert read(repo, "f.txt") == "1"
@@ -180,20 +176,20 @@ def test_checkout_new_branch_switches_head(repo):
 def test_checkout_unknown_branch_does_not_switch(repo):
     _one_commit(repo)
     outcome = repo.checkout("ghost", create_branch=False)
-    assert outcome is spawn.CheckoutOutcome.NOT_FOUND
+    assert outcome is git_from_scratch.CheckoutOutcome.NOT_FOUND
     assert repo.get_current_branch() == "master"
 
 
 def test_checkout_new_branch_without_commits_is_refused(repo):
     outcome = repo.checkout("feature", create_branch=True)
-    assert outcome is spawn.CheckoutOutcome.NO_COMMITS
+    assert outcome is git_from_scratch.CheckoutOutcome.NO_COMMITS
     assert not (repo.heads_dir / "feature").exists()
 
 
 def test_checkout_existing_branch_reports_plain_switch(repo):
     _one_commit(repo)
     repo.create_branch("dev")
-    assert repo.checkout("dev", create_branch=False) is spawn.CheckoutOutcome.SWITCHED
+    assert repo.checkout("dev", create_branch=False) is git_from_scratch.CheckoutOutcome.SWITCHED
 
 
 def test_checkout_switches_and_restores_clean_working_tree(repo):
