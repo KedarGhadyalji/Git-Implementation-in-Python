@@ -11,6 +11,7 @@ from typing import Optional, Sequence
 from .errors import GitError
 from .repository import DEFAULT_AUTHOR, CheckoutOutcome, Repository, StatusReport
 
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Git-Implementation-in-Python - A simple git clone!")
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
@@ -110,7 +111,7 @@ def _print_checkout(outcome: CheckoutOutcome, branch: str) -> int:
     if outcome is CheckoutOutcome.NOT_FOUND:
         return _fail(
             f"Branch '{branch}' not found.\n"
-            f"Use 'python main.py checkout -b {branch}' to create and switch to a new branch."
+            f"Use 'pygit checkout -b {branch}' to create and switch to a new branch."
         )
     if outcome is CheckoutOutcome.CREATED_AND_SWITCHED:
         print(f"Created new branch {branch}")

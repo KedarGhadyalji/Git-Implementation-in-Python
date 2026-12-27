@@ -549,7 +549,7 @@
   {
    "cmd": "checkout team",
    "exit": 1,
-   "stderr": "Error: Branch 'team' not found.\nUse 'python main.py checkout -b team' to create and switch to a new branch.\n",
+   "stderr": "Error: Branch 'team' not found.\nUse 'pygit checkout -b team' to create and switch to a new branch.\n",
    "stdout": ""
   },
   {
@@ -623,7 +623,7 @@
   {
    "cmd": "checkout nope",
    "exit": 1,
-   "stderr": "Error: Branch 'nope' not found.\nUse 'python main.py checkout -b nope' to create and switch to a new branch.\n",
+   "stderr": "Error: Branch 'nope' not found.\nUse 'pygit checkout -b nope' to create and switch to a new branch.\n",
    "stdout": ""
   },
   {
@@ -641,7 +641,7 @@
   {
    "cmd": "checkout nope",
    "exit": 1,
-   "stderr": "Error: Branch 'nope' not found.\nUse 'python main.py checkout -b nope' to create and switch to a new branch.\n",
+   "stderr": "Error: Branch 'nope' not found.\nUse 'pygit checkout -b nope' to create and switch to a new branch.\n",
    "stdout": ""
   },
   {

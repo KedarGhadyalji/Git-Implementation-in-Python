@@ -335,7 +335,8 @@ def run_scenario(entry: Path, steps: List[Step]) -> List[dict]:
             elif kind == "read":
                 f = tmp / a[0]
                 transcript.append({"cmd": f"cat {a[0]}", "exit": 0,
-                                   "stdout": normalise(f.read_bytes().decode("utf-8"), tmp) if f.exists() else "<missing>",
+                                   "stdout": (normalise(f.read_bytes().decode("utf-8"), tmp)
+                                              if f.exists() else "<missing>"),
                                    "stderr": ""})
             elif kind == "corrupt_index":
                 (tmp / ".pygit" / "index").write_text("{ not json")
