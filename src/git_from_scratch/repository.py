@@ -16,13 +16,13 @@ from .errors import (
     BranchConflictError,
     BranchExistsError,
     BranchNotFoundError,
-    CurrentBranchError,
     CorruptRepositoryError,
+    CurrentBranchError,
     InvalidCommitError,
     NotARepositoryError,
 )
 from .index import Index, read_tree, write_tree
-from .objects import Blob, Commit, GitObject, Tree
+from .objects import Blob, Commit, GitObject
 from .refnames import validate_branch_name
 from .storage import ObjectStore, write_text_lf
 from .worktree import (

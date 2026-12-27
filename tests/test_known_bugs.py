@@ -7,8 +7,8 @@ are plain tests.
 from __future__ import annotations
 
 import contextlib
-import shutil
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 import git_from_scratch
-from tests.helpers import commit_paths, head_commit, read, snapshot_git_dir, write
+from tests.helpers import read, write
 
 MAIN = Path(__file__).resolve().parent.parent / "main.py"
 
