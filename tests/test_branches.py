@@ -2,7 +2,7 @@
 
 Fixes audit bug C: the current branch could be deleted, an existing branch could
 be silently moved, branch names were not validated (``branch ../../HEAD``
-overwrote .git/HEAD), and nested names such as feature/x crashed.
+overwrote the HEAD file), and nested names such as feature/x crashed.
 """
 import os
 

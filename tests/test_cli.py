@@ -42,7 +42,7 @@ def test_init_creates_repository(tmp_path):
     r = run(tmp_path, "init")
     assert r.returncode == 0
     assert "Initialized empty Git repository" in r.stdout
-    assert (tmp_path / ".git" / "HEAD").is_file()
+    assert (tmp_path / ".pygit" / "HEAD").is_file()
 
 
 def test_end_to_end_cli_flow(tmp_path):

@@ -1,7 +1,7 @@
 """Regression tests for bugs confirmed in the Stage 0 audit.
 
 Each test asserts the CORRECT behaviour and is currently expected to fail
-(strict xfail). They are the acceptance criteria for the later stages: a fix
+(strict xfail). (B, E and F were fixed in Stage 6 and are now plain tests.) They are the acceptance criteria for the later stages: a fix
 makes its test pass, strict mode flags it, and the marker is then deleted.
 
 Letters refer to the audit report (section 4). Bugs that have been fixed move
@@ -54,7 +54,6 @@ def _two_branches(repo):
     repo.checkout("master", create_branch=False)
 
 
-@known_bug("B", 6, "checkout overwrites uncommitted edits to tracked files")
 def test_checkout_refuses_to_discard_uncommitted_edit(repo):
     _two_branches(repo)
     write(repo, "f.txt", "UNSAVED")
@@ -63,7 +62,6 @@ def test_checkout_refuses_to_discard_uncommitted_edit(repo):
     assert repo.get_current_branch() == "master"
 
 
-@known_bug("B", 6, "even `checkout -b new` and same-branch checkout wipe edits")
 def test_checkout_new_branch_keeps_uncommitted_edit(repo):
     _two_branches(repo)
     write(repo, "f.txt", "UNSAVED")
@@ -71,7 +69,6 @@ def test_checkout_new_branch_keeps_uncommitted_edit(repo):
     assert read(repo, "f.txt") == "UNSAVED"
 
 
-@known_bug("B", 6, "untracked files colliding with the target tree are overwritten")
 def test_checkout_refuses_to_overwrite_untracked_file(repo):
     _two_branches(repo)
     write(repo, "g.txt", "MY-UNTRACKED-NOTES")
@@ -79,7 +76,6 @@ def test_checkout_refuses_to_overwrite_untracked_file(repo):
     assert read(repo, "g.txt") == "MY-UNTRACKED-NOTES"
 
 
-@known_bug("B", 6, "staged changes are silently discarded by checkout")
 def test_checkout_does_not_silently_drop_staged_changes(repo):
     _two_branches(repo)
     write(repo, "f.txt", "STAGED")
@@ -90,7 +86,6 @@ def test_checkout_does_not_silently_drop_staged_changes(repo):
     )
 
 
-@known_bug("B", 6, "HEAD/files are mutated before the restore can fail")
 def test_failed_checkout_leaves_repository_unchanged(repo):
     _two_branches(repo)  # on master, clean: f.txt == "1", no g.txt
     blob = git_from_scratch.Blob(b"from-dev").hash()
@@ -102,7 +97,6 @@ def test_failed_checkout_leaves_repository_unchanged(repo):
     assert not (repo.path / "g.txt").exists()
 
 
-@known_bug("B", 6, "file<->directory conflict aborts after files were deleted")
 def test_checkout_file_directory_conflict_is_atomic(repo):
     write(repo, "x/y.txt", "in-dir")
     repo.add_path("x")
@@ -125,14 +119,12 @@ def test_checkout_file_directory_conflict_is_atomic(repo):
 # ======================================================================
 # E. Paths are not normalised or contained
 # ======================================================================
-@known_bug("E", 6, "add accepts paths outside the repository ('..')")
 def test_add_rejects_paths_outside_repository(nested_repo):
     (nested_repo.path.parent / "secret.txt").write_text("outside")
     attempt(nested_repo.add_path, "../secret.txt")
     assert not any(k.startswith("..") for k in nested_repo.load_index())
 
 
-@known_bug("E", 6, "'./a.txt' and 'a.txt' become two different index keys")
 def test_add_normalises_dot_slash_paths(repo):
     write(repo, "a.txt", "A")
     repo.add_path("./a.txt")
@@ -140,13 +132,13 @@ def test_add_normalises_dot_slash_paths(repo):
     assert list(repo.load_index()) == ["a.txt"]
 
 
-@known_bug("E", 6, "files inside .git can be staged")
 def test_add_rejects_files_inside_git_dir(repo):
     attempt(repo.add_path, ".git/HEAD")
     assert not any(k.startswith(".git") for k in repo.load_index())
+    attempt(repo.add_path, ".pygit/HEAD")
+    assert not any(k.startswith(".pygit") for k in repo.load_index())
 
 
-@known_bug("E", 6, "checkout trusts tree entry names (path traversal on restore)")
 def test_checkout_refuses_tree_entries_that_escape_the_repo(nested_repo):
     r = nested_repo
     commit_file(r, "base.txt", "b", "base")
@@ -267,18 +259,17 @@ _FOREIGN_OPS = {
     "checkout": lambda r: r.checkout("other", False),
     "checkout-new": lambda r: r.checkout("newb", True),
 }
-_UNSAFE = {"branch-create", "branch-delete", "checkout", "checkout-new"}
 
 
 @needs_git
 @pytest.mark.parametrize(
     "op",
-    [pytest.param(name, marks=known_bug("F", 6, "writes into a real Git repository (checkout "
-                                          "overwrites its binary index with JSON)"))
-     if name in _UNSAFE else name for name in _FOREIGN_OPS],
+    list(_FOREIGN_OPS),
 )
 def test_operations_leave_a_real_git_repository_untouched(tmp_path, op):
     _real_git_repo(tmp_path)
     before = _tree_snapshot(tmp_path)
     attempt(_FOREIGN_OPS[op], git_from_scratch.Repository(tmp_path))
-    assert _tree_snapshot(tmp_path) == before
+    after = _tree_snapshot(tmp_path)
+    # only `init` may add anything, and only inside its own .pygit folder
+    assert {k: v for k, v in after.items() if not k.startswith(".pygit")} == before

@@ -43,11 +43,14 @@ Stage 5 (branch management; fixes audit bug C). Each change was reviewed:
   re-creating an existing one, ``checkout -b`` on an existing one, deleting a
   missing one and invalid names are now errors (exit status 1). ``feature/x`` now
   works instead of crashing, and ``branch ../../HEAD`` no longer overwrites
-  .git/HEAD, so the later ``log``/``status`` steps describe a healthy repository.
+  the HEAD file, so the later ``log``/``status`` steps describe a healthy repository.
 * New: ``branch_management``.
 
 Rename (Stage 5): every recorded occurrence of the old project name became
 "Git-Implementation-in-Python", and nothing else changed in that step.
+
+Stage 6 (audit B, E, F): the data folder is ``.pygit``; checkout refuses to
+lose work and never half-switches; an unreadable tree is an error.
 """
 from __future__ import annotations
 
@@ -140,7 +143,7 @@ SCENARIOS: Dict[str, List[Step]] = {
         R("log"), R("status"),
         W("g", "g\n"), R("add", "g"), R("commit", "-m", "orphan"), R("log"),
         R("branch", "bad name"), R("branch"),
-        R("branch", "../../HEAD"), CAT(".git/HEAD"), R("status"), R("log"),
+        R("branch", "../../HEAD"), CAT(".pygit/HEAD"), R("status"), R("log"),
     ],
     "checkout_edge_cases": [
         R("init"), R("checkout", "early", "-b"), R("checkout", "nope"),
@@ -183,11 +186,11 @@ SCENARIOS: Dict[str, List[Step]] = {
     ],
     "index_recovery": [
         R("init"), W("a", "A\n"), W("b", "B\n"), R("add", "a", "b"), R("commit", "-m", "c1"),
-        RM(".git/index"), R("status"),
+        RM(".pygit/index"), R("status"),
         W("c", "C\n"), R("add", "c"), R("status"), R("commit", "-m", "c2"), R("log"),
         ("corrupt_index",), R("status"), R("add", "c"), R("commit", "-m", "must not run"),
-        CAT(".git/index"),
-        RM(".git/index"), R("status"), R("commit", "-m", "nothing"),
+        CAT(".pygit/index"),
+        RM(".pygit/index"), R("status"), R("commit", "-m", "nothing"),
     ],
     "branch_management": [
         R("init"), W("f.txt", "1\n"), R("add", "f.txt"), R("commit", "-m", "c1"),
@@ -198,9 +201,9 @@ SCENARIOS: Dict[str, List[Step]] = {
         R("branch", "feature"), R("branch"), R("branch", "-d", "feature"), R("branch", "-d", "nope"),
         R("branch", "bad name"), R("branch", "nul"), R("branch", "HEAD"), R("branch", "a<b"),
         R("branch", "x.lock"), R("branch", "../../index"),
-        R("checkout", "team/work", "-b"), CAT(".git/HEAD"), R("status"), R("branch"),
+        R("checkout", "team/work", "-b"), CAT(".pygit/HEAD"), R("status"), R("branch"),
         R("checkout", "team"), R("checkout", "master"), R("branch", "-d", "team/work"), R("branch"),
-        R("checkout", "../../HEAD"), CAT(".git/HEAD"), R("checkout", "bad name", "-b"),
+        R("checkout", "../../HEAD"), CAT(".pygit/HEAD"), R("checkout", "bad name", "-b"),
         R("checkout", "a", "-b"), R("checkout", "a/c", "-b"), R("status"),
     ],
     "outside_a_repository": [
@@ -216,7 +219,7 @@ SCENARIOS: Dict[str, List[Step]] = {
     "corrupt_index": [
         R("init"), W("a", "A\n"), R("add", "a"), R("commit", "-m", "c1"),
         W("b", "B\n"), R("add", "b"), ("corrupt_index",),
-        R("status"), R("add", "b"), CAT(".git/index"), R("commit", "-m", "x"), R("log"),
+        R("status"), R("add", "b"), CAT(".pygit/index"), R("commit", "-m", "x"), R("log"),
     ],
     "missing_blob_during_checkout": [
         R("init"), W("a.txt", "1\n"), W("b.txt", "2\n"),
@@ -224,7 +227,7 @@ SCENARIOS: Dict[str, List[Step]] = {
         R("checkout", "dev", "-b"), W("c.txt", "3\n"), W("a.txt", "4\n"),
         R("add", "a.txt", "b.txt", "c.txt"), R("commit", "-m", "c2"),
         R("checkout", "master"), ("drop_blob", "3\n"),
-        R("checkout", "dev"), CAT(".git/HEAD"), CAT("a.txt"), CAT("b.txt"), CAT("c.txt"),
+        R("checkout", "dev"), CAT(".pygit/HEAD"), CAT("a.txt"), CAT("b.txt"), CAT("c.txt"),
         R("status"), R("log"),
     ],
     "missing_tree_objects": [
@@ -245,7 +248,7 @@ SCENARIOS: Dict[str, List[Step]] = {
 
 # --------------------------------------------------------------- engine ---
 def _obj_path(tmp: Path, h: str) -> Path:
-    return tmp / ".git" / "objects" / h[:2] / h[2:]
+    return tmp / ".pygit" / "objects" / h[:2] / h[2:]
 
 
 def _read_obj(tmp: Path, h: str) -> bytes:
@@ -254,8 +257,8 @@ def _read_obj(tmp: Path, h: str) -> bytes:
 
 
 def _head_commit(tmp: Path) -> str:
-    ref = (tmp / ".git" / "HEAD").read_text().strip()[len("ref: "):]
-    return (tmp / ".git" / ref).read_text().strip()
+    ref = (tmp / ".pygit" / "HEAD").read_text().strip()[len("ref: "):]
+    return (tmp / ".pygit" / ref).read_text().strip()
 
 
 def _head_tree(tmp: Path) -> str:
@@ -332,7 +335,7 @@ def run_scenario(entry: Path, steps: List[Step]) -> List[dict]:
                                    "stdout": normalise(f.read_bytes().decode("utf-8"), tmp) if f.exists() else "<missing>",
                                    "stderr": ""})
             elif kind == "corrupt_index":
-                (tmp / ".git" / "index").write_text("{ not json")
+                (tmp / ".pygit" / "index").write_text("{ not json")
             elif kind in ("drop_blob", "truncate_blob"):
                 data = a[0].encode()
                 h = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()

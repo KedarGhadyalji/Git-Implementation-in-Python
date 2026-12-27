@@ -66,7 +66,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "status",
@@ -224,7 +224,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "branch early",
@@ -365,7 +365,7 @@
    "stdout": "Error: '../../HEAD' is not a valid branch name (it contains '..')\n"
   },
   {
-   "cmd": "cat .git/HEAD",
+   "cmd": "cat .pygit/HEAD",
    "exit": 0,
    "stderr": "",
    "stdout": "ref: refs/heads/master\n"
@@ -388,7 +388,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "add f.txt",
@@ -529,7 +529,7 @@
    "stdout": "Created new branch team/work\nSwitched to branch team/work\n"
   },
   {
-   "cmd": "cat .git/HEAD",
+   "cmd": "cat .pygit/HEAD",
    "exit": 0,
    "stderr": "",
    "stdout": "ref: refs/heads/team/work\n"
@@ -577,7 +577,7 @@
    "stdout": "Error: '../../HEAD' is not a valid branch name (it contains '..')\n"
   },
   {
-   "cmd": "cat .git/HEAD",
+   "cmd": "cat .pygit/HEAD",
    "exit": 0,
    "stderr": "",
    "stdout": "ref: refs/heads/master\n"
@@ -612,7 +612,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "checkout early -b",
@@ -672,7 +672,7 @@
    "cmd": "cat f",
    "exit": 0,
    "stderr": "",
-   "stdout": "1\n"
+   "stdout": "UNSAVED\n"
   },
   {
    "cmd": "checkout topic -b",
@@ -684,7 +684,7 @@
    "cmd": "cat f",
    "exit": 0,
    "stderr": "",
-   "stdout": "1\n"
+   "stdout": "UNSAVED2\n"
   },
   {
    "cmd": "add f g",
@@ -706,21 +706,21 @@
   },
   {
    "cmd": "checkout topic",
-   "exit": 0,
+   "exit": 1,
    "stderr": "",
-   "stdout": "Switched to branch topic\n"
+   "stdout": "Error: Checkout would lose uncommitted or untracked work in:\n  g\nCommit or move these first. Nothing was changed.\n"
   },
   {
    "cmd": "cat g",
    "exit": 0,
    "stderr": "",
-   "stdout": "dev-g\n"
+   "stdout": "MY-UNTRACKED\n"
   },
   {
    "cmd": "status",
    "exit": 0,
    "stderr": "",
-   "stdout": "On branch topic\n\nnothing to commit, working tree clean\n"
+   "stdout": "On branch master\n\nUntracked files:\n   g\n"
   }
  ],
  "corrupt_index": [
@@ -728,7 +728,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "add a",
@@ -752,16 +752,16 @@
    "cmd": "status",
    "exit": 1,
    "stderr": "",
-   "stdout": "On branch master\nError: Index file <TMP>/.git/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+   "stdout": "On branch master\nError: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
   },
   {
    "cmd": "add b",
    "exit": 1,
    "stderr": "",
-   "stdout": "Error: Index file <TMP>/.git/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+   "stdout": "Error: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
   },
   {
-   "cmd": "cat .git/index",
+   "cmd": "cat .pygit/index",
    "exit": 0,
    "stderr": "",
    "stdout": "{ not json"
@@ -770,7 +770,7 @@
    "cmd": "commit -m x",
    "exit": 1,
    "stderr": "",
-   "stdout": "Error: Index file <TMP>/.git/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+   "stdout": "Error: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
   },
   {
    "cmd": "log",
@@ -784,7 +784,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "add a.txt",
@@ -870,7 +870,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "add a b",
@@ -918,22 +918,22 @@
    "cmd": "status",
    "exit": 1,
    "stderr": "",
-   "stdout": "On branch master\nError: Index file <TMP>/.git/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+   "stdout": "On branch master\nError: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
   },
   {
    "cmd": "add c",
    "exit": 1,
    "stderr": "",
-   "stdout": "Error: Index file <TMP>/.git/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+   "stdout": "Error: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
   },
   {
    "cmd": "commit -m must not run",
    "exit": 1,
    "stderr": "",
-   "stdout": "Error: Index file <TMP>/.git/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
+   "stdout": "Error: Index file <TMP>/.pygit/index is corrupt (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); delete it to rebuild the index from HEAD\n"
   },
   {
-   "cmd": "cat .git/index",
+   "cmd": "cat .pygit/index",
    "exit": 0,
    "stderr": "",
    "stdout": "{ not json"
@@ -956,7 +956,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "add a.txt b.txt",
@@ -1001,16 +1001,16 @@
    "stdout": "Error: Object <HASH> not found\n"
   },
   {
-   "cmd": "cat .git/HEAD",
+   "cmd": "cat .pygit/HEAD",
    "exit": 0,
    "stderr": "",
-   "stdout": "ref: refs/heads/dev\n"
+   "stdout": "ref: refs/heads/master\n"
   },
   {
    "cmd": "cat a.txt",
    "exit": 0,
    "stderr": "",
-   "stdout": "4\n"
+   "stdout": "1\n"
   },
   {
    "cmd": "cat b.txt",
@@ -1028,13 +1028,13 @@
    "cmd": "status",
    "exit": 0,
    "stderr": "",
-   "stdout": "On branch dev\n\nChanges to be committed:\n   deleted: c.txt\n   modified: a.txt\n\nChanges not staged for commit:\n   modified: a.txt\n"
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
   },
   {
    "cmd": "log",
    "exit": 0,
    "stderr": "",
-   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c2\n\ncommit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
+   "stdout": "commit <HASH>\nAuthor: Git-Implementation-in-Python user <user@Git-Implementation-in-Python.com>\nDate: <DATE>\n\n    c1\n\n"
   }
  ],
  "missing_tree_objects": [
@@ -1042,7 +1042,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "add src y.txt",
@@ -1058,9 +1058,9 @@
   },
   {
    "cmd": "status",
-   "exit": 0,
+   "exit": 1,
    "stderr": "",
-   "stdout": "On branch master\nWarning: Could not read tree <HASH>: Object <HASH> not found\n\nChanges to be committed:\n   new file: src/x.py\n"
+   "stdout": "On branch master\nError: Object <HASH> not found\n"
   },
   {
    "cmd": "log",
@@ -1072,19 +1072,19 @@
    "cmd": "checkout other -b",
    "exit": 1,
    "stderr": "",
-   "stdout": "Warning: Could not read tree <HASH>: Object <HASH> not found\nError: Object <HASH> not found\n"
+   "stdout": "Error: Object <HASH> not found\n"
   },
   {
    "cmd": "checkout master",
    "exit": 1,
    "stderr": "",
-   "stdout": "Warning: Could not read tree <HASH>: Object <HASH> not found\nError: Object <HASH> not found\n"
+   "stdout": "Error: Object <HASH> not found\n"
   },
   {
    "cmd": "status",
-   "exit": 0,
+   "exit": 1,
    "stderr": "",
-   "stdout": "On branch master\nWarning: Could not read tree <HASH>: Object <HASH> not found\n\nChanges to be committed:\n   new file: src/x.py\n   new file: y.txt\n"
+   "stdout": "On branch master\nError: Object <HASH> not found\n"
   },
   {
    "cmd": "log",
@@ -1096,7 +1096,7 @@
    "cmd": "checkout other",
    "exit": 1,
    "stderr": "",
-   "stdout": "Warning: Could not read tree <HASH>: Object <HASH> not found\nError: Object <HASH> not found\n"
+   "stdout": "Error: Object <HASH> not found\n"
   }
  ],
  "nested_directories": [
@@ -1104,7 +1104,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "add src top.txt",
@@ -1238,7 +1238,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "commit -m empty",
@@ -1336,7 +1336,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "init",
@@ -1356,7 +1356,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "add src",
@@ -1496,7 +1496,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "add .",
@@ -1690,7 +1690,7 @@
    "cmd": "init",
    "exit": 0,
    "stderr": "",
-   "stdout": "Initialized empty Git repository in <TMP>/.git\n"
+   "stdout": "Initialized empty Git repository in <TMP>/.pygit\n"
   },
   {
    "cmd": "add a.txt",
@@ -1712,21 +1712,21 @@
   },
   {
    "cmd": "checkout other -b",
-   "exit": 1,
+   "exit": 0,
    "stderr": "",
-   "stdout": "Error: Error -5 while decompressing data: incomplete or truncated stream\n"
+   "stdout": "Created new branch other\nSwitched to branch other\n"
   },
   {
    "cmd": "checkout master",
-   "exit": 1,
+   "exit": 0,
    "stderr": "",
-   "stdout": "Error: Error -5 while decompressing data: incomplete or truncated stream\n"
+   "stdout": "Switched to branch master\n"
   },
   {
    "cmd": "status",
    "exit": 0,
    "stderr": "",
-   "stdout": "On branch master\n\nDeleted files:\n   deleted: a.txt\n"
+   "stdout": "On branch master\n\nnothing to commit, working tree clean\n"
   }
  ]
 }

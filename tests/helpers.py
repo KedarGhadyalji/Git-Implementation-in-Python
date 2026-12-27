@@ -44,7 +44,7 @@ def commit_paths(repo: git_from_scratch.Repository, commit_hash: str) -> Set[str
 
 
 def snapshot_git_dir(repo: git_from_scratch.Repository) -> dict[str, bytes]:
-    """path -> bytes for every file under .git (to prove nothing changed)."""
+    """path -> bytes for every file under .pygit (to prove nothing changed)."""
     return {
         str(p.relative_to(repo.git_dir)): p.read_bytes()
         for p in sorted(repo.git_dir.rglob("*"))

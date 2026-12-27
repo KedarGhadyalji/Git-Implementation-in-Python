@@ -12,6 +12,7 @@ from typing import Dict
 from .errors import CorruptIndexError
 from .objects import Tree
 from .storage import ObjectStore, write_text_lf
+from .worktree import check_entry_name
 
 
 class Index:
@@ -113,17 +114,13 @@ def write_tree(store: ObjectStore, entries: Dict[str, str]) -> str:
 def read_tree(store: ObjectStore, tree_hash: str, prefix: str = "") -> Dict[str, str]:
     """Flatten a tree into ``{path: blob_hash}`` (the inverse of write_tree)."""
     flat: Dict[str, str] = {}
-    try:
-        tree = Tree.from_content(store.load(tree_hash).content)
-        for mode, name, obj_hash in tree.entries:
-            full_name = f"{prefix}{name}"
-            if mode.startswith("100"):
-                flat[full_name] = obj_hash
-            elif mode.startswith("400"):
-                flat.update(read_tree(store, obj_hash, f"{full_name}/"))
-    except Exception as e:
-        # KNOWN ISSUE (audit G): unreadable trees are reported and skipped, so
-        # callers silently see a partial result. Replaced by real errors in stage 7.
-        print(f"Warning: Could not read tree {tree_hash}: {e}")
-
+    # Errors propagate: a partly read tree must never drive a checkout.
+    tree = Tree.from_content(store.load(tree_hash).content)
+    for mode, name, obj_hash in tree.entries:
+        check_entry_name(name)
+        full_name = f"{prefix}{name}"
+        if mode.startswith("100"):
+            flat[full_name] = obj_hash
+        elif mode.startswith("400"):
+            flat.update(read_tree(store, obj_hash, f"{full_name}/"))
     return flat

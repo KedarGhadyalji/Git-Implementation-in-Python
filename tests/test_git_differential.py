@@ -140,7 +140,7 @@ class Ours:
 
 def worktree(root: Path) -> Dict[str, str]:
     return {p.relative_to(root).as_posix(): p.read_bytes().decode("utf-8")
-            for p in sorted(root.rglob("*")) if p.is_file() and ".git" not in p.parts}
+            for p in sorted(root.rglob("*")) if p.is_file() and ".git" not in p.parts and ".pygit" not in p.parts}
 
 
 # ---------------------------------------------------------------- scenarios --

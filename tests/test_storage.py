@@ -9,9 +9,9 @@ import git_from_scratch
 def test_init_creates_git_layout(tmp_path, capsys):
     r = git_from_scratch.Repository(tmp_path)
     assert r.init() is True
-    assert (tmp_path / ".git" / "objects").is_dir()
-    assert (tmp_path / ".git" / "refs" / "heads").is_dir()
-    assert (tmp_path / ".git" / "HEAD").read_text() == "ref: refs/heads/master\n"
+    assert (tmp_path / ".pygit" / "objects").is_dir()
+    assert (tmp_path / ".pygit" / "refs" / "heads").is_dir()
+    assert (tmp_path / ".pygit" / "HEAD").read_text() == "ref: refs/heads/master\n"
     assert r.load_index() == {}
 
 

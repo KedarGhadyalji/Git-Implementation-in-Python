@@ -94,24 +94,24 @@ def test_repository_files_keep_lf_line_endings_on_every_os(tmp_path, windows_tex
 
 # -- cause 3: golden transcripts are normalised across OS and Python ----------
 def test_normalise_shows_windows_paths_with_forward_slashes():
-    text = "Initialized empty Git repository in " + str(WIN_TMP / ".git") + "\n"
-    assert normalise(text, WIN_TMP) == "Initialized empty Git repository in <TMP>/.git\n"
+    text = "Initialized empty Git repository in " + str(WIN_TMP / ".pygit") + "\n"
+    assert normalise(text, WIN_TMP) == "Initialized empty Git repository in <TMP>/.pygit\n"
 
 
 def test_normalise_handles_paths_inside_os_error_messages():
     # OSError prints the path with repr(), which doubles Windows backslashes
-    missing = str(WIN_TMP / ".git" / "refs" / "heads" / "feature" / "x")
+    missing = str(WIN_TMP / ".pygit" / "refs" / "heads" / "feature" / "x")
     text = f"Error: [WinError 3] The system cannot find the path specified: {missing!r}\n"
     assert normalise(text, WIN_TMP) == (
-        "Error: [Errno 2] No such file or directory: '<TMP>/.git/refs/heads/feature/x'\n"
+        "Error: [Errno 2] No such file or directory: '<TMP>/.pygit/refs/heads/feature/x'\n"
     )
 
 
 def test_normalise_leaves_posix_output_alone():
     # PurePosixPath, not Path: a Path with a fixed POSIX location renders with backslashes on Windows
     tmp = PurePosixPath("/tmp/golden-xyz")
-    text = "Error: [Errno 2] No such file or directory: '/tmp/golden-xyz/.git/x'\n"
-    assert normalise(text, tmp) == "Error: [Errno 2] No such file or directory: '<TMP>/.git/x'\n"
+    text = "Error: [Errno 2] No such file or directory: '/tmp/golden-xyz/.pygit/x'\n"
+    assert normalise(text, tmp) == "Error: [Errno 2] No such file or directory: '<TMP>/.pygit/x'\n"
 
 
 def test_normalise_accepts_argparse_choices_with_or_without_quotes():
